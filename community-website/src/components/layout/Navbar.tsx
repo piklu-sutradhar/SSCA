@@ -26,9 +26,15 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const useStyles = makeStyles({
   navbar: {
-    backgroundColor: tokens.colorBrandBackground,
+    backgroundColor: 'rgba(10, 10, 10, 0.8)',
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
     color: tokens.colorNeutralForegroundOnBrand,
     padding: '1rem 2rem',
+    position: 'sticky',
+    top: 0,
+    zIndex: 1000,
+    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
   },
   container: {
     display: 'flex',
@@ -38,10 +44,26 @@ const useStyles = makeStyles({
     margin: '0 auto',
   },
   brand: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1rem',
     fontSize: tokens.fontSizeBase600,
     fontWeight: tokens.fontWeightSemibold,
     textDecoration: 'none',
     color: 'inherit',
+  },
+  logo: {
+    width: '40px',
+    height: '40px',
+    background: 'linear-gradient(135deg, #7000FF 0%, #9E47FF 100%)',
+    borderRadius: '12px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '18px',
+    color: '#fff',
+    fontWeight: tokens.fontWeightSemibold,
+    boxShadow: '0 4px 12px rgba(112, 0, 255, 0.3)',
   },
   nav: {
     display: 'flex',
@@ -50,21 +72,42 @@ const useStyles = makeStyles({
   },
   link: {
     textDecoration: 'none',
-    color: 'inherit',
+    color: 'rgba(255, 255, 255, 0.8)',
     display: 'flex',
     alignItems: 'center',
     gap: '0.5rem',
-    padding: '0.5rem',
-    borderRadius: tokens.borderRadiusMedium,
-    transition: 'background-color 0.2s',
+    padding: '0.5rem 0.8rem',
+    borderRadius: '8px',
+    transition: 'all 0.2s ease',
+    position: 'relative',
     '&:hover': {
-      backgroundColor: tokens.colorBrandBackgroundHover,
+      color: '#fff',
+      backgroundColor: 'rgba(112, 0, 255, 0.15)',
     },
   },
   userSection: {
     display: 'flex',
     alignItems: 'center',
     gap: '1rem',
+  },
+  authButton: {
+    color: 'rgba(255, 255, 255, 0.8)',
+    '&:hover': {
+      color: '#fff'
+    }
+  },
+  registerButton: {
+    background: 'linear-gradient(135deg, #7000FF 0%, #9E47FF 100%)',
+    boxShadow: '0 4px 12px rgba(112, 0, 255, 0.3)',
+  },
+  userButton: {
+    color: 'rgba(255, 255, 255, 0.8)',
+    backgroundColor: 'rgba(112, 0, 255, 0.1)',
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      color: '#fff',
+      backgroundColor: 'rgba(112, 0, 255, 0.2)',
+    }
   },
 });
 
@@ -111,7 +154,8 @@ const Navbar = () => {
     <header className={styles.navbar}>
       <div className={styles.container}>
         <Link to="/" className={styles.brand}>
-          Community Hub
+          <div className={styles.logo}>S</div>
+          SSCA
         </Link>
 
         <nav className={styles.nav}>
@@ -132,6 +176,7 @@ const Navbar = () => {
                     appearance="subtle"
                     icon={React.createElement(PersonRegular)}
                     iconPosition="before"
+                    className={styles.userButton}
                   >
                     {user.name}
                     {React.createElement(ChevronDownRegular)}
@@ -160,12 +205,14 @@ const Navbar = () => {
               <Button
                 appearance="subtle"
                 onClick={() => navigate('/login')}
+                className={styles.authButton}
               >
                 Sign In
               </Button>
               <Button
                 appearance="primary"
                 onClick={() => navigate('/register')}
+                className={styles.registerButton}
               >
                 Register
               </Button>

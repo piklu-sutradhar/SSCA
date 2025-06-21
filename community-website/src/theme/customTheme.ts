@@ -1,26 +1,26 @@
 import { createDarkTheme, createLightTheme, type BrandVariants } from "@fluentui/react-components";
 
 const brandVariants: BrandVariants = {
-  10: "#000204",
-  20: "#001322",
-  30: "#002041",
-  40: "#002c5c",
-  50: "#003875",
-  60: "#00458f",
-  70: "#0052a9",
-  80: "#085fc3",
-  90: "#236cd4",
-  100: "#367ce2",
-  110: "#478bf1",
-  120: "#5999ff",
-  130: "#6aa6ff",
-  140: "#7bb3ff",
-  150: "#8bc0ff",
-  160: "#9bccff"
+  10: "#0A0A0A",
+  20: "#141414",
+  30: "#1F1F1F",
+  40: "#292929",
+  50: "#333333",
+  60: "#3D3D3D",
+  70: "#474747",
+  80: "#525252",
+  90: "#7000FF",
+  100: "#8A24FF",
+  110: "#9E47FF",
+  120: "#B06AFF",
+  130: "#C18DFF",
+  140: "#D1B0FF",
+  150: "#E1D3FF",
+  160: "#F0F6FF"
 };
 
 export const customLightTheme = createLightTheme(brandVariants);
 export const customDarkTheme = createDarkTheme(brandVariants);
-export const customTheme = customLightTheme;
+export const customTheme = customDarkTheme;
 
 export default customTheme;
