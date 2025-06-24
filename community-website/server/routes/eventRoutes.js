@@ -38,10 +38,10 @@ router.post('/:id/register', asyncHandler(async (req, res) => {
       attendeeNames
     });
   } catch (error) {
-    // Handle duplicate registration error
-    if (error.code === 11000) {
-      res.status(400);
-      throw new Error('You have already registered for this event');
+      // Handle duplicate registration error
+      if (error.code === 11000) {
+        res.status(400);
+        throw new Error('This email address is already registered for this event');
     }
     throw error;
   }
