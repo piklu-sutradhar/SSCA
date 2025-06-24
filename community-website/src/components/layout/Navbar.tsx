@@ -14,7 +14,6 @@ import {
   PersonRegular,
   SignOutRegular,
   SettingsRegular,
-  PeopleRegular,
   CalendarRegular,
   HomeRegular,
   InfoRegular,
@@ -118,32 +117,26 @@ interface NavItem {
   roles?: Array<'user' | 'admin'>;
 }
 
-const mainNavItems: NavItem[] = [
-  { to: '/', label: 'Home', icon: HomeRegular },
-  { to: '/about', label: 'About', icon: InfoRegular },
-  { to: '/events', label: 'Events', icon: CalendarRegular },
-  { to: '/gallery', label: 'Gallery', icon: ImageRegular },
-  { to: '/contact', label: 'Contact', icon: MailRegular },
-];
+  const mainNavItems: NavItem[] = [
+    { to: '/', label: 'Home', icon: HomeRegular },
+    { to: '/about', label: 'About', icon: InfoRegular },
+    { to: '/events', label: 'Events', icon: CalendarRegular },
+    { to: '/gallery', label: 'Gallery', icon: ImageRegular },
+    { to: '/contact', label: 'Contact', icon: MailRegular },
+  ];
 
-const userNavItems: NavItem[] = [
-  { to: '/profile', label: 'Profile', icon: PersonRegular, roles: ['user', 'admin'] },
-  { to: '/my-events', label: 'My Events', icon: CalendarRegular, roles: ['user', 'admin'] },
-  { to: '/admin', label: 'Dashboard', icon: SettingsRegular, roles: ['admin'] },
-  { to: '/admin/events', label: 'Manage Events', icon: CalendarRegular, roles: ['admin'] },
-  { to: '/admin/users', label: 'Manage Users', icon: PeopleRegular, roles: ['admin'] },
-];
+  const adminNavItem: NavItem = { 
+    to: '/admin/login', 
+    label: 'Admin Portal', 
+    icon: SettingsRegular 
+  };
+
 
 const Navbar = () => {
   const styles = useStyles();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
 
-  const userRole = user ? user.role : 'guest';
-
-  const filteredUserNavItems = userNavItems.filter(item => 
-    item.roles?.includes(userRole as 'user' | 'admin')
-  );
 
   const handleLogout = async () => {
     await logout();
@@ -165,58 +158,43 @@ const Navbar = () => {
               {item.label}
             </Link>
           ))}
+          {!user && (
+            <Link to={adminNavItem.to} className={styles.link}>
+              {React.createElement(adminNavItem.icon)}
+              {adminNavItem.label}
+            </Link>
+          )}
         </nav>
 
         <div className={styles.userSection}>
-          {user ? (
-            <>
-              <Menu>
-                <MenuTrigger>
-                  <Button
-                    appearance="subtle"
-                    icon={React.createElement(PersonRegular)}
-                    iconPosition="before"
-                    className={styles.userButton}
+          {user && (
+            <Menu>
+              <MenuTrigger>
+                <Button
+                  appearance="subtle"
+                  icon={React.createElement(PersonRegular)}
+                  iconPosition="before"
+                  className={styles.userButton}
+                >
+                  {user.name}
+                  {React.createElement(ChevronDownRegular)}
+                </Button>
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  <MenuItem
+                    key="events"
+                    icon={React.createElement(CalendarRegular)}
+                    onClick={() => navigate('/admin')}
                   >
-                    {user.name}
-                    {React.createElement(ChevronDownRegular)}
-                  </Button>
-                </MenuTrigger>
-                <MenuPopover>
-                  <MenuList>
-                    {filteredUserNavItems.map((item) => (
-                      <MenuItem
-                        key={item.to}
-                        icon={React.createElement(item.icon)}
-                        onClick={() => navigate(item.to)}
-                      >
-                        {item.label}
-                      </MenuItem>
-                    ))}
-                    <MenuItem icon={<SignOutRegular />} onClick={handleLogout}>
-                      Sign Out
-                    </MenuItem>
-                  </MenuList>
-                </MenuPopover>
-              </Menu>
-            </>
-          ) : (
-            <>
-              <Button
-                appearance="subtle"
-                onClick={() => navigate('/login')}
-                className={styles.authButton}
-              >
-                Sign In
-              </Button>
-              <Button
-                appearance="primary"
-                onClick={() => navigate('/register')}
-                className={styles.registerButton}
-              >
-                Register
-              </Button>
-            </>
+                    Manage Events
+                  </MenuItem>
+                  <MenuItem icon={<SignOutRegular />} onClick={handleLogout}>
+                    Sign Out
+                  </MenuItem>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
           )}
         </div>
       </div>

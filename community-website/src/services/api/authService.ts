@@ -8,13 +8,31 @@ interface ErrorResponse {
 }
 
 export const authService = {
-  login: async (credentials: LoginCredentials): Promise<ApiResponse<User>> => {
+login: async (credentials: LoginCredentials): Promise<ApiResponse<User>> => {
     try {
       const response = await axiosInstance.post<ApiResponse<User>>('/users/login', credentials);
-      if (response.data.data?.token) {
-        localStorage.setItem('token', response.data.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.data));
+      console.log('Login response:', response.data);
+      
+      if (!response.data.success || !response.data.data) {
+        return {
+          success: false,
+          error: { message: 'Invalid credentials' }
+        };
       }
+
+      const user = response.data.data;
+      if (user.role !== 'admin') {
+        return {
+          success: false,
+          error: { message: 'Access denied. Admin access only.' }
+        };
+      }
+
+      if (user.token) {
+        localStorage.setItem('token', user.token);
+        localStorage.setItem('user', JSON.stringify(user));
+      }
+      
       return response.data;
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
@@ -49,7 +67,7 @@ export const authService = {
   logout: () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    window.location.href = '/login';
+    window.location.href = '/admin/login';
   },
 
   getCurrentUser: (): User | null => {

@@ -34,13 +34,31 @@ const protect = asyncHandler(async (req, res, next) => {
   }
 });
 
-// Admin middleware
+// Admin middleware - Verifies both authentication and admin role
 const admin = asyncHandler(async (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
-    next();
-  } else {
+  if (!req.headers.authorization || !req.headers.authorization.startsWith('Bearer')) {
     res.status(401);
-    throw new Error('Not authorized as an admin');
+    throw new Error('Not authorized, no token');
+  }
+
+  try {
+    // Get token from header
+    const token = req.headers.authorization.split(' ')[1];
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Get user from the token
+    const user = await User.findById(decoded.id).select('-password');
+
+    if (!user || user.role !== 'admin') {
+      res.status(403);
+      throw new Error('Access denied. Admin access only.');
+    }
+
+    req.user = user;
+    next();
+  } catch (error) {
+    res.status(401);
+    throw new Error('Not authorized');
   }
 });
 

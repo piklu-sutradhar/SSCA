@@ -9,7 +9,10 @@ const { protect, admin } = require('../middleware/authMiddleware');
 // @access  Public
 router.get('/', asyncHandler(async (req, res) => {
   const events = await Event.find().sort({ date: 1 });
-  res.json(events);
+  res.json({
+    success: true,
+    data: events
+  });
 }));
 
 // @desc    Get single event
@@ -19,7 +22,10 @@ router.get('/:id', asyncHandler(async (req, res) => {
   const event = await Event.findById(req.params.id).populate('createdBy', 'name');
 
   if (event) {
-    res.json(event);
+    res.json({
+      success: true,
+      data: event
+    });
   } else {
     res.status(404);
     throw new Error('Event not found');
@@ -42,7 +48,10 @@ router.post('/', protect, admin, asyncHandler(async (req, res) => {
   });
 
   if (event) {
-    res.status(201).json(event);
+    res.status(201).json({
+      success: true,
+      data: event
+    });
   } else {
     res.status(400);
     throw new Error('Invalid event data');
@@ -66,7 +75,10 @@ router.put('/:id', protect, admin, asyncHandler(async (req, res) => {
     { new: true, runValidators: true }
   );
 
-  res.json(updatedEvent);
+  res.json({
+    success: true,
+    data: updatedEvent
+  });
 }));
 
 // @desc    Delete event
@@ -81,7 +93,11 @@ router.delete('/:id', protect, admin, asyncHandler(async (req, res) => {
   }
 
   await event.deleteOne();
-  res.json({ message: 'Event removed' });
+  res.json({ 
+    success: true,
+    data: null,
+    message: 'Event removed'
+  });
 }));
 
 // @desc    Get upcoming events
@@ -92,7 +108,47 @@ router.get('/filter/upcoming', asyncHandler(async (req, res) => {
     date: { $gte: new Date() }
   }).sort({ date: 1 });
   
-  res.json(events);
+  res.json({
+    success: true,
+    data: events
+  });
+}));
+
+// @desc    Register for an event
+// @route   POST /api/events/:id/register
+// @access  Public
+router.post('/:id/register', asyncHandler(async (req, res) => {
+  const event = await Event.findById(req.params.id);
+
+  if (!event) {
+    res.status(404);
+    throw new Error('Event not found');
+  }
+
+  const { name, email } = req.body;
+
+  if (!name || !email) {
+    res.status(400);
+    throw new Error('Please provide both name and email');
+  }
+
+  // Check if already registered
+  const alreadyRegistered = event.registrations.find(
+    (reg) => reg.email === email
+  );
+
+  if (alreadyRegistered) {
+    res.status(400);
+    throw new Error('You have already registered for this event');
+  }
+
+  event.registrations.push({ name, email });
+  await event.save();
+
+  res.status(201).json({
+    success: true,
+    message: 'Successfully registered for the event'
+  });
 }));
 
 module.exports = router;

@@ -63,11 +63,11 @@ const Login = () => {
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const success = await login(formData.email, formData.password);
     if (success) {
-      navigate('/');
+      navigate('/admin');
     }
   };
 
@@ -75,7 +75,10 @@ const Login = () => {
     <div className={styles.root}>
       <Card className={styles.card}>
         <form onSubmit={handleSubmit} className={styles.form}>
-          <Title2 align="center">Login</Title2>
+          <Title2 align="center">Admin Portal</Title2>
+          <Text align="center" style={{ marginBottom: '1rem', color: 'rgba(255, 255, 255, 0.7)' }}>
+            Sign in to manage website content
+          </Text>
           
           <div className={styles.field}>
             <Label htmlFor="email">Email</Label>
@@ -111,14 +114,8 @@ const Login = () => {
             {isLoading ? 'Logging in...' : 'Login'}
           </Button>
 
-          <Text className={styles.registerLink}>
-            Don't have an account?{' '}
-            <Button
-              appearance="subtle"
-              onClick={() => navigate('/register')}
-            >
-              Register here
-            </Button>
+          <Text align="center" style={{ marginTop: '1rem', color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.9em' }}>
+            This portal is restricted to administrators only
           </Text>
         </form>
       </Card>

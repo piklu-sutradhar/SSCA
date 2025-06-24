@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   makeStyles,
   Title1,
@@ -9,6 +9,9 @@ import {
 } from '@fluentui/react-components';
 import type { Event } from '../types';
 import { LoadingState } from '../components/common/LoadingState';
+import { eventService } from '../services/api/eventService';
+import { useAuth } from '../contexts/AuthContext';
+import { EventRegistrationDialog } from '../components/events/EventRegistrationDialog';
 
 const useStyles = makeStyles({
   root: {
@@ -43,76 +46,42 @@ const useStyles = makeStyles({
   description: {
     marginBottom: '1rem',
   },
+  image: {
+    width: '100%',
+    height: '200px',
+    objectFit: 'cover',
+    borderRadius: tokens.borderRadiusMedium,
+    marginBottom: '1rem',
+  },
 });
 
-// Mock data - will be replaced with API calls
-const mockEvents: Event[] = [
-  {
-    _id: '1',
-    id: '1',
-    title: 'Community Cleanup Day',
-    date: '2025-07-15',
-    description: 'Join us for our monthly community cleanup event. Help keep our neighborhood clean and beautiful!',
-    location: 'Central Park',
-    organizer: 'Environmental Committee',
-    participants: [],
-  },
-  {
-    _id: '2',
-    id: '2',
-    title: 'Summer Food Festival',
-    date: '2025-07-20',
-    description: 'Experience diverse cuisines from our local community members. Food, music, and fun!',
-    location: 'Community Center',
-    organizer: 'Cultural Committee',
-    participants: [],
-  },
-  {
-    _id: '3',
-    id: '3',
-    title: 'Youth Sports Tournament',
-    date: '2025-07-25',
-    description: 'Annual sports tournament for youth ages 8-14. Multiple sports and activities.',
-    location: 'Community Sports Complex',
-    organizer: 'Youth Sports Committee',
-    participants: [],
-  },
-  {
-    _id: '4',
-    id: '4',
-    title: 'Senior Technology Workshop',
-    date: '2025-08-01',
-    description: 'Learn basic computer skills, smartphone usage, and internet safety.',
-    location: 'Community Library',
-    organizer: 'Education Committee',
-    participants: [],
-  },
-  {
-    _id: '5',
-    id: '5',
-    title: 'Community Garden Workshop',
-    date: '2025-08-05',
-    description: 'Learn gardening basics and help maintain our community garden.',
-    location: 'Community Garden',
-    organizer: 'Garden Committee',
-    participants: [],
-  },
-  {
-    _id: '6',
-    id: '6',
-    title: 'Art in the Park',
-    date: '2025-08-10',
-    description: 'Local artists showcase their work in an outdoor exhibition.',
-    location: 'Memorial Park',
-    organizer: 'Arts Committee',
-    participants: [],
-  },
-];
 
 const Events = () => {
   const styles = useStyles();
-  const [isLoading] = useState(false);
-  const [error] = useState('');
+  const [events, setEvents] = useState<Event[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [isRegistrationOpen, setIsRegistrationOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const response = await eventService.getAllEvents();
+        if (response.success && response.data) {
+          setEvents(response.data);
+          setError('');
+        } else {
+          setError('Failed to fetch events');
+        }
+      } catch (error) {
+        setError('An error occurred while fetching events');
+      }
+      setIsLoading(false);
+    };
+
+    fetchEvents();
+  }, []);
 
   return (
     <div className={styles.root}>
@@ -123,8 +92,9 @@ const Events = () => {
 
       <LoadingState isLoading={isLoading} error={error}>
         <div className={styles.grid}>
-          {mockEvents.map((event) => (
+          {events.map((event) => (
             <Card key={event._id} className={styles.card}>
+              <img src={event.imageUrl} alt={event.title} className={styles.image} />
               <Text className={styles.title}>{event.title}</Text>
               <div className={styles.detail}>
                 <Text>Date: {new Date(event.date).toLocaleDateString()}</Text>
@@ -136,11 +106,31 @@ const Events = () => {
                 <Text>Organizer: {event.organizer}</Text>
               </div>
               <Text className={styles.description}>{event.description}</Text>
-              <Button appearance="primary">Register</Button>
+              <Button 
+                appearance="primary"
+                onClick={() => {
+                  setSelectedEvent(event);
+                  setIsRegistrationOpen(true);
+                }}
+              >
+                Register
+              </Button>
             </Card>
           ))}
         </div>
       </LoadingState>
+
+      {selectedEvent && (
+        <EventRegistrationDialog
+          eventId={selectedEvent._id}
+          isOpen={isRegistrationOpen}
+          onOpenChange={setIsRegistrationOpen}
+          onSuccess={() => {
+            setIsRegistrationOpen(false);
+            setSelectedEvent(null);
+          }}
+        />
+      )}
     </div>
   );
 };

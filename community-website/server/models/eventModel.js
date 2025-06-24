@@ -1,5 +1,20 @@
 const mongoose = require('mongoose');
 
+const registrationSchema = mongoose.Schema({
+  name: {
+    type: String,
+    required: [true, 'Please provide your name']
+  },
+  email: {
+    type: String,
+    required: [true, 'Please provide your email']
+  },
+  registeredAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
 const eventSchema = mongoose.Schema({
   title: {
     type: String,
@@ -25,7 +40,8 @@ const eventSchema = mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
-  }
+  },
+  registrations: [registrationSchema]
 }, {
   timestamps: true
 });

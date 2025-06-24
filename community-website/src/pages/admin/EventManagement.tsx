@@ -63,6 +63,7 @@ const EventManagement = () => {
     description: '',
     date: '',
     location: '',
+    imageUrl: '',
   });
 
   useEffect(() => {
@@ -72,14 +73,19 @@ const EventManagement = () => {
   const fetchEvents = async () => {
     setIsLoading(true);
     try {
+      console.log('Fetching events...');
       const response = await eventService.getAllEvents();
+      console.log('Events response:', response);
       if (response.success && response.data) {
+        console.log('Setting events:', response.data);
         setEvents(response.data);
         setError('');
       } else {
+        console.error('Failed response:', response);
         setError('Failed to fetch events');
       }
-    } catch {
+    } catch (error) {
+      console.error('Error fetching events:', error);
       setError('An error occurred while fetching events');
     }
     setIsLoading(false);
@@ -100,6 +106,7 @@ const EventManagement = () => {
       description: '',
       date: '',
       location: '',
+      imageUrl: '',
     });
     setIsFormOpen(true);
   };
@@ -111,6 +118,7 @@ const EventManagement = () => {
       description: event.description,
       date: event.date,
       location: event.location,
+      imageUrl: event.imageUrl,
     });
     setIsFormOpen(true);
   };
@@ -171,6 +179,7 @@ const EventManagement = () => {
         <Table className={styles.table}>
           <TableHeader>
             <TableRow>
+              <TableHeaderCell>Image</TableHeaderCell>
               <TableHeaderCell>Title</TableHeaderCell>
               <TableHeaderCell>Date</TableHeaderCell>
               <TableHeaderCell>Location</TableHeaderCell>
@@ -180,6 +189,15 @@ const EventManagement = () => {
           <TableBody>
             {events.map((event) => (
               <TableRow key={event._id}>
+                <TableCell>
+                  <TableCellLayout>
+                    <img 
+                      src={event.imageUrl} 
+                      alt={event.title}
+                      style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '4px' }}
+                    />
+                  </TableCellLayout>
+                </TableCell>
                 <TableCell>
                   <TableCellLayout>{event.title}</TableCellLayout>
                 </TableCell>
@@ -248,6 +266,16 @@ const EventManagement = () => {
                     value={formData.location}
                     onChange={handleInputChange}
                     required
+                  />
+                </Field>
+                <Field label="Image URL" required>
+                  <Input
+                    name="imageUrl"
+                    value={formData.imageUrl}
+                    onChange={handleInputChange}
+                    required
+                    placeholder="https://example.com/image.jpg"
+                    type="url"
                   />
                 </Field>
               </div>

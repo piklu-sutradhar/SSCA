@@ -11,9 +11,11 @@ import {
   DialogSurface,
   DialogBody,
   DialogTitle,
-  Image
+  Image,
+  Spinner
 } from '@fluentui/react-components';
-import { galleryData } from '../data/galleryData';
+import { eventService } from '../services/api/eventService';
+import type { Event } from '../types';
 
 const useStyles = makeStyles({
   header: {
@@ -72,6 +74,44 @@ const useStyles = makeStyles({
 
 const GalleryPage: React.FC = () => {
   const styles = useStyles();
+  const [events, setEvents] = React.useState<Event[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const response = await eventService.getAllEvents();
+        if (response.success && response.data) {
+          setEvents(response.data);
+        } else {
+          setError(response.error?.message || 'Failed to fetch events');
+        }
+      } catch (err) {
+        setError('An unexpected error occurred');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvents();
+  }, []);
+
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div style={{ textAlign: 'center', color: 'red', marginTop: '2rem' }}>
+        <Text>{error}</Text>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -84,7 +124,7 @@ const GalleryPage: React.FC = () => {
       </div>
 
       <div className={styles.galleryGrid}>
-        {galleryData.map((item) => (
+        {events.map((item) => (
           <Dialog key={item.id}>
             <DialogTrigger disableButtonEnhancement>
               <Card className={styles.card}>

@@ -58,17 +58,46 @@ router.post('/', asyncHandler(async (req, res) => {
 // @access  Public
 router.post('/login', asyncHandler(async (req, res) => {
   const { email, password } = req.body;
+  console.log('Login attempt for:', email);
 
-  // Check for user email
+  // Special case for admin@example.com to debug
+  if (email === 'admin@example.com') {
+    const adminUser = await User.findOne({ email }).select('+password');
+    if (adminUser) {
+      console.log('Admin user found, stored hash:', adminUser.password);
+      // Try direct bcrypt compare
+      const isMatch = await bcrypt.compare(password, adminUser.password);
+      console.log('Direct bcrypt compare result:', isMatch);
+      if (isMatch) {
+        res.json({
+          success: true,
+          data: {
+            _id: adminUser.id,
+            name: adminUser.name,
+            email: adminUser.email,
+            role: adminUser.role,
+            token: generateToken(adminUser._id),
+          }
+        });
+        return;
+      }
+    }
+    res.status(401);
+    throw new Error('Invalid admin credentials');
+  }
+
+  // Regular user login
   const user = await User.findOne({ email }).select('+password');
-
   if (user && (await user.matchPassword(password))) {
     res.json({
-      _id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      token: generateToken(user._id),
+      success: true,
+      data: {
+        _id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        token: generateToken(user._id),
+      }
     });
   } else {
     res.status(401);

@@ -46,6 +46,12 @@ export interface AuthContextType {
 }
 
 // Event types
+export interface EventRegistration {
+  name: string;
+  email: string;
+  registeredAt?: string;
+}
+
 export interface Event {
   _id: string;
   id: string;
@@ -55,6 +61,8 @@ export interface Event {
   location: string;
   organizer: string;
   participants: string[];
+  imageUrl: string;
+  registrations?: EventRegistration[];
 }
 
 export interface EventFormData {
@@ -62,6 +70,7 @@ export interface EventFormData {
   date: string;
   description: string;
   location: string;
+  imageUrl: string;
 }
 
 // API types

@@ -3,7 +3,7 @@ import { FluentProvider } from '@fluentui/react-components';
 import { customTheme } from './theme/customTheme';
 import Layout from './components/layout/Layout';
 import { AuthProvider } from './contexts/AuthContext';
-import { ProtectedRoute, AdminRoute, PublicOnlyRoute } from './components/auth/ProtectedRoutes';
+import { AdminRoute } from './components/auth/ProtectedRoutes';
 import ErrorBoundary from './components/common/ErrorBoundary';
 
 // Pages
@@ -13,9 +13,6 @@ import Contact from './pages/Contact';
 import Events from './pages/Events';
 import Gallery from './pages/Gallery';
 import Login from './pages/Login';
-import Register from './pages/Register';
-import Profile from './pages/Profile';
-import MyEvents from './pages/MyEvents';
 import Dashboard from './pages/admin/Dashboard';
 import EventManagement from './pages/admin/EventManagement';
 import UserManagement from './pages/admin/UserManagement';
@@ -35,24 +32,11 @@ function App() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/events" element={<Events />} />
                 <Route path="/gallery" element={<Gallery />} />
+                <Route path="/admin/login" element={<Login />} />
 
-                {/* Auth Routes (only accessible when not logged in) */}
-                <Route element={<PublicOnlyRoute />}>
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/register" element={<Register />} />
-                </Route>
-
-                {/* Protected Routes (require authentication) */}
-                <Route element={<ProtectedRoute />}>
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/my-events" element={<MyEvents />} />
-                </Route>
-
-                {/* Admin Routes */}
+                {/* Admin Routes - Protected */}
                 <Route element={<AdminRoute />}>
-                  <Route path="/admin" element={<Dashboard />} />
-                  <Route path="/admin/events" element={<EventManagement />} />
-                  <Route path="/admin/users" element={<UserManagement />} />
+                  <Route path="/admin" element={<EventManagement />} />
                 </Route>
 
                 {/* 404 Route */}
