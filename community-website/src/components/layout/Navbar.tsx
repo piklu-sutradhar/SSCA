@@ -155,7 +155,7 @@ const Navbar = () => {
           <div className={styles.logo}>
             <img src={logo} alt="SSCA Logo" />
           </div>
-          SSCA
+          <span title="Sylhetoba Sanatan Cultural Association">SSCA</span>
         </Link>
 
         <nav className={styles.nav}>

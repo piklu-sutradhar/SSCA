@@ -110,9 +110,9 @@ const Home = () => {
     <div className={styles.root}>
       <section className={styles.hero}>
         <div className={styles.heroContent}>
-          <Title1 className={styles.title}>Welcome to SSCA Community</Title1>
+          <Title1 className={styles.title}>Welcome to Sylhetoba Sanatan Cultural Association</Title1>
           <Body1 className={styles.subtitle}>
-            Join our vibrant community and be part of something special. Together we create, share, and grow.
+            Join our vibrant cultural community and be part of something special. Together we celebrate our heritage, share our traditions, and grow stronger.
           </Body1>
           <div className={styles.buttons}>
             <Button 
