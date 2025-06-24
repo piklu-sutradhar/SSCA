@@ -1,122 +1,161 @@
-import * as React from 'react';
-import { makeStyles, tokens, Text, Title1, Body1 } from '@fluentui/react-components';
+import React from 'react';
+import { makeStyles, Title1, Title2, Body1, Button, tokens } from '@fluentui/react-components';
+import { useNavigate } from 'react-router-dom';
+import coverphoto from '../assets/coverphoto.jpg';
 
 const useStyles = makeStyles({
-  hero: {
-    background: 'linear-gradient(135deg, #003F88 0%, #0466C8 100%)',
-    color: '#ffffff',
-    padding: '6rem 1rem',
-    textAlign: 'center',
-    marginBottom: '3rem',
-    borderRadius: tokens.borderRadiusLarge,
-    boxShadow: '0 4px 20px rgba(4, 102, 200, 0.3)',
-    border: '1px solid rgba(72, 161, 247, 0.2)',
+  root: {
+    maxWidth: '100%',
+    overflow: 'hidden',
   },
-    welcomeText: {
-      marginBottom: '2rem',
-      fontSize: '3rem',
-      fontWeight: '600',
-      textShadow: '2px 2px 4px rgba(0, 0, 0, 0.2)',
-    },
-  description: {
+  hero: {
+    position: 'relative',
+    width: '100%',
+    height: '60vh',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: '#fff',
+    textAlign: 'center',
+    backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 27, 61, 0.95)), url(${coverphoto})`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+  },
+  heroContent: {
     maxWidth: '800px',
-    margin: '0 auto',
-    fontSize: '1.2rem',
-    lineHeight: '1.8',
+    padding: '2rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1.5rem',
+    animation: 'fadeIn 1s ease-in',
+  },
+  title: {
+    fontSize: '4rem',
+    fontWeight: tokens.fontWeightSemibold,
+    lineHeight: '1.2',
+    marginBottom: '1rem',
+    background: 'linear-gradient(135deg, #fff 0%, #48A1F7 100%)',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+  },
+  subtitle: {
+    fontSize: '1.5rem',
+    opacity: 0.9,
+    marginBottom: '2rem',
   },
   section: {
-    marginBottom: '4rem',
-    padding: '2rem',
-    backgroundColor: 'rgba(0, 8, 20, 0.95)',
-    borderRadius: tokens.borderRadiusLarge,
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
-    border: '1px solid rgba(4, 102, 200, 0.2)',
-    backdropFilter: 'blur(10px)',
+    padding: '5rem 2rem',
+    maxWidth: '1200px',
+    margin: '0 auto',
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(3, 1fr)',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
     gap: '2rem',
-    '@media (max-width: 768px)': {
-      gridTemplateColumns: '1fr',
-    },
+    marginTop: '3rem',
   },
-  featureCard: {
+  card: {
     padding: '2rem',
-    backgroundColor: 'rgba(0, 27, 61, 0.95)',
-    borderRadius: tokens.borderRadiusMedium,
-    transition: 'all 0.3s ease-in-out',
-    border: '1px solid rgba(4, 102, 200, 0.2)',
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: tokens.colorNeutralBackground2,
+    transition: 'transform 0.2s ease',
     '&:hover': {
-      transform: 'translateY(-5px)',
-      backgroundColor: 'rgba(0, 39, 88, 0.95)',
-      border: '1px solid rgba(72, 161, 247, 0.3)',
+      transform: 'translateY(-4px)',
     },
   },
-  featureTitle: {
+  buttons: {
+    display: 'flex',
+    gap: '1rem',
+    justifyContent: 'center',
+    marginTop: '2rem',
+  },
+  primaryButton: {
     background: 'linear-gradient(135deg, #48A1F7 0%, #0466C8 100%)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    marginBottom: '1rem',
-  }
+    color: '#fff',
+    padding: '0.75rem 2rem',
+    fontSize: '1.1rem',
+    border: 'none',
+    '&:hover': {
+      background: 'linear-gradient(135deg, #0466C8 0%, #48A1F7 100%)',
+    },
+  },
+  secondaryButton: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    color: '#fff',
+    padding: '0.75rem 2rem',
+    fontSize: '1.1rem',
+    border: '1px solid rgba(255, 255, 255, 0.3)',
+    '&:hover': {
+      backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    },
+  },
+  '@keyframes fadeIn': {
+    from: {
+      opacity: 0,
+      transform: 'translateY(20px)',
+    },
+    to: {
+      opacity: 1,
+      transform: 'translateY(0)',
+    },
+  },
 });
 
-const HomePage: React.FC = () => {
+const Home = () => {
   const styles = useStyles();
+  const navigate = useNavigate();
 
   return (
-    <>
+    <div className={styles.root}>
       <section className={styles.hero}>
-        <Title1 className={styles.welcomeText}>
-          Welcome to Sylhetoba Sanatan Cultural Association
-        </Title1>
-        <br />
-        <Body1 className={styles.description}>
-          Uniting the Sylheti community in Winnipeg through cultural and religious activities, 
-          fostering connection, tradition, and shared values.
-        </Body1>
+        <div className={styles.heroContent}>
+          <Title1 className={styles.title}>Welcome to SSCA Community</Title1>
+          <Body1 className={styles.subtitle}>
+            Join our vibrant community and be part of something special. Together we create, share, and grow.
+          </Body1>
+          <div className={styles.buttons}>
+            <Button 
+              className={styles.primaryButton}
+              onClick={() => navigate('/events')}
+            >
+              Explore Events
+            </Button>
+            <Button 
+              className={styles.secondaryButton}
+              onClick={() => navigate('/about')}
+            >
+              About Us
+            </Button>
+          </div>
+        </div>
       </section>
 
       <section className={styles.section}>
-        <Title1>Our Mission</Title1>
-        <br />
-        <Body1>
-          The Sylhetoba Sanatan Cultural Association (SSCA) is dedicated to preserving and 
-          promoting the rich cultural heritage of the Sylheti community in Winnipeg. Through 
-          various cultural and religious activities, we aim to create a strong sense of 
-          community and pass our traditions to future generations.
-        </Body1>
-      </section>
-
-      <section className={styles.section}>
-        <Title1>Featured Programs</Title1>
-        <br />
+        <Title2>What We Offer</Title2>
         <div className={styles.grid}>
-          <div className={styles.featureCard}>
-            <Text as="h3" size={500} className={styles.featureTitle}>Cultural Events</Text>
-            <br />
+          <div className={styles.card}>
+            <Title2>Community Events</Title2>
             <Body1>
-              Regular celebrations of festivals and cultural programs that bring our community together.
+              Regular events that bring our community together. From cultural celebrations to educational workshops.
             </Body1>
           </div>
-          <div className={styles.featureCard}>
-            <Text as="h3" size={500} className={styles.featureTitle}>Religious Activities</Text>
-            <br />
+          <div className={styles.card}>
+            <Title2>Support Network</Title2>
             <Body1>
-              Organization of pujas and religious ceremonies following Sanatan traditions.
+              A strong network of members who support and help each other grow.
             </Body1>
           </div>
-          <div className={styles.featureCard}>
-            <Text as="h3" size={500} className={styles.featureTitle}>Community Support</Text>
-            <br />
+          <div className={styles.card}>
+            <Title2>Cultural Exchange</Title2>
             <Body1>
-              Support services and resources for Sylheti families in Winnipeg.
+              Opportunities to share and learn about different cultures, traditions, and experiences.
             </Body1>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 };
 
-export default HomePage;
+export default Home;
