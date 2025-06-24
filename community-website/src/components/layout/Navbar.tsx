@@ -1,4 +1,5 @@
 import React from 'react';
+import logo from '../../assets/logo.jpg';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   makeStyles,
@@ -45,24 +46,30 @@ const useStyles = makeStyles({
   brand: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1rem',
+    gap: '1.5rem',
     fontSize: tokens.fontSizeBase600,
     fontWeight: tokens.fontWeightSemibold,
     textDecoration: 'none',
     color: 'inherit',
+    '&:hover': {
+      opacity: 0.9,
+    },
   },
   logo: {
-    width: '40px',
-    height: '40px',
-    background: 'linear-gradient(135deg, #7000FF 0%, #9E47FF 100%)',
-    borderRadius: '12px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '18px',
-    color: '#fff',
-    fontWeight: tokens.fontWeightSemibold,
-    boxShadow: '0 4px 12px rgba(112, 0, 255, 0.3)',
+    width: '60px',
+    height: '60px',
+    borderRadius: '8px',
+    overflow: 'hidden',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+    transition: 'transform 0.2s ease',
+    '& img': {
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover',
+    },
+    '&:hover': {
+      transform: 'scale(1.05)',
+    },
   },
   nav: {
     display: 'flex',
@@ -131,12 +138,10 @@ interface NavItem {
     icon: SettingsRegular 
   };
 
-
 const Navbar = () => {
   const styles = useStyles();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-
 
   const handleLogout = async () => {
     await logout();
@@ -147,7 +152,9 @@ const Navbar = () => {
     <header className={styles.navbar}>
       <div className={styles.container}>
         <Link to="/" className={styles.brand}>
-          <div className={styles.logo}>S</div>
+          <div className={styles.logo}>
+            <img src={logo} alt="SSCA Logo" />
+          </div>
           SSCA
         </Link>
 
