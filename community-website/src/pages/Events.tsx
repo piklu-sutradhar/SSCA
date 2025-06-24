@@ -123,6 +123,7 @@ const Events = () => {
       {selectedEvent && (
         <EventRegistrationDialog
           eventId={selectedEvent._id}
+          eventTitle={selectedEvent.title}
           isOpen={isRegistrationOpen}
           onOpenChange={setIsRegistrationOpen}
           onSuccess={() => {

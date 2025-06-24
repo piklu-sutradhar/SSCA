@@ -2,7 +2,69 @@ const express = require('express');
 const router = express.Router();
 const asyncHandler = require('express-async-handler');
 const Event = require('../models/eventModel');
+const EventAttendee = require('../models/eventAttendeeModel');
 const { protect, admin } = require('../middleware/authMiddleware');
+
+// @desc    Register for an event
+// @route   POST /api/events/:id/register
+// @access  Public
+router.post('/:id/register', asyncHandler(async (req, res) => {
+  const event = await Event.findById(req.params.id);
+
+  if (!event) {
+    res.status(404);
+    throw new Error('Event not found');
+  }
+
+  const { name, email, phone, numberOfAttendees, attendeeNames } = req.body;
+
+  if (!name || !email || !phone || !numberOfAttendees || !attendeeNames) {
+    res.status(400);
+    throw new Error('Please provide all required information');
+  }
+
+  if (!Array.isArray(attendeeNames) || attendeeNames.length !== numberOfAttendees) {
+    res.status(400);
+    throw new Error('Number of attendee names must match number of attendees');
+  }
+
+  try {
+    await EventAttendee.create({
+      eventId: event._id,
+      name,
+      email,
+      phone,
+      numberOfAttendees,
+      attendeeNames
+    });
+  } catch (error) {
+    // Handle duplicate registration error
+    if (error.code === 11000) {
+      res.status(400);
+      throw new Error('You have already registered for this event');
+    }
+    throw error;
+  }
+
+  res.status(201).json({
+    success: true,
+    message: 'Successfully registered for the event'
+  });
+}));
+
+// @desc    Get upcoming events
+// @route   GET /api/events/filter/upcoming
+// @access  Public
+router.get('/filter/upcoming', asyncHandler(async (req, res) => {
+  const events = await Event.find({
+    date: { $gte: new Date() }
+  }).sort({ date: 1 });
+  
+  res.json({
+    success: true,
+    data: events
+  });
+}));
 
 // @desc    Get all events
 // @route   GET /api/events
@@ -11,7 +73,7 @@ router.get('/', asyncHandler(async (req, res) => {
   const events = await Event.find().sort({ date: 1 });
   res.json({
     success: true,
-    data: events
+    data: events || []
   });
 }));
 
@@ -97,57 +159,6 @@ router.delete('/:id', protect, admin, asyncHandler(async (req, res) => {
     success: true,
     data: null,
     message: 'Event removed'
-  });
-}));
-
-// @desc    Get upcoming events
-// @route   GET /api/events/upcoming
-// @access  Public
-router.get('/filter/upcoming', asyncHandler(async (req, res) => {
-  const events = await Event.find({
-    date: { $gte: new Date() }
-  }).sort({ date: 1 });
-  
-  res.json({
-    success: true,
-    data: events
-  });
-}));
-
-// @desc    Register for an event
-// @route   POST /api/events/:id/register
-// @access  Public
-router.post('/:id/register', asyncHandler(async (req, res) => {
-  const event = await Event.findById(req.params.id);
-
-  if (!event) {
-    res.status(404);
-    throw new Error('Event not found');
-  }
-
-  const { name, email } = req.body;
-
-  if (!name || !email) {
-    res.status(400);
-    throw new Error('Please provide both name and email');
-  }
-
-  // Check if already registered
-  const alreadyRegistered = event.registrations.find(
-    (reg) => reg.email === email
-  );
-
-  if (alreadyRegistered) {
-    res.status(400);
-    throw new Error('You have already registered for this event');
-  }
-
-  event.registrations.push({ name, email });
-  await event.save();
-
-  res.status(201).json({
-    success: true,
-    message: 'Successfully registered for the event'
   });
 }));
 

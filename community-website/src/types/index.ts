@@ -49,6 +49,9 @@ export interface AuthContextType {
 export interface EventRegistration {
   name: string;
   email: string;
+  phone: string;
+  numberOfAttendees: number;
+  attendeeNames: string[];
   registeredAt?: string;
 }
 

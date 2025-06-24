@@ -35,6 +35,7 @@ const useStyles = makeStyles({
 
 interface EventRegistrationDialogProps {
   eventId: string;
+  eventTitle: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
@@ -42,6 +43,7 @@ interface EventRegistrationDialogProps {
 
 export const EventRegistrationDialog: React.FC<EventRegistrationDialogProps> = ({
   eventId,
+  eventTitle,
   isOpen,
   onOpenChange,
   onSuccess,
@@ -49,20 +51,54 @@ export const EventRegistrationDialog: React.FC<EventRegistrationDialogProps> = (
   const styles = useStyles();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [numberOfAttendees, setNumberOfAttendees] = useState(1);
+  const [attendeeNames, setAttendeeNames] = useState<string[]>(['']);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleAttendeesChange = (value: number) => {
+    const newNumber = Math.max(1, Math.min(10, value));
+    setNumberOfAttendees(newNumber);
+    
+    // Adjust attendee names array
+    if (newNumber > attendeeNames.length) {
+      setAttendeeNames([...attendeeNames, ...Array(newNumber - attendeeNames.length).fill('')]);
+    } else {
+      setAttendeeNames(attendeeNames.slice(0, newNumber));
+    }
+  };
+
+  const handleAttendeeNameChange = (index: number, value: string) => {
+    const newNames = [...attendeeNames];
+    newNames[index] = value;
+    setAttendeeNames(newNames);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsSubmitting(true);
 
+    if (attendeeNames.some(name => !name.trim())) {
+      setError('Please provide names for all attendees');
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
-      const response = await eventService.registerForEvent(eventId, { name, email });
+      const response = await eventService.registerForEvent(eventId, { 
+        name, 
+        email, 
+        phone,
+        numberOfAttendees,
+        attendeeNames: attendeeNames.map(n => n.trim())
+      });
       if (response.success) {
         onSuccess();
         setName('');
         setEmail('');
+        setPhone('');
       } else {
         setError(response.error?.message || 'Registration failed');
       }
@@ -78,7 +114,7 @@ export const EventRegistrationDialog: React.FC<EventRegistrationDialogProps> = (
       <DialogSurface>
         <form onSubmit={handleSubmit}>
           <DialogBody>
-            <DialogTitle>Register for Event</DialogTitle>
+            <DialogTitle>Register for {eventTitle}</DialogTitle>
             <DialogContent>
               <div className={styles.form}>
                 <div className={styles.field}>
@@ -102,6 +138,41 @@ export const EventRegistrationDialog: React.FC<EventRegistrationDialogProps> = (
                     placeholder="Enter your email"
                   />
                 </div>
+                <div className={styles.field}>
+                  <Label htmlFor="phone" required>Phone Number</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(_, { value }) => setPhone(value)}
+                    required
+                    placeholder="Enter your phone number"
+                  />
+                </div>
+                <div className={styles.field}>
+                  <Label htmlFor="attendees" required>Number of Attendees</Label>
+                  <Input
+                    id="attendees"
+                    type="number"
+                    value={numberOfAttendees.toString()}
+                    onChange={(_, { value }) => handleAttendeesChange(Number(value))}
+                    min={1}
+                    max={10}
+                    required
+                  />
+                </div>
+                <Text>Attendee Names:</Text>
+                {attendeeNames.map((attendeeName, index) => (
+                  <div key={index} className={styles.field}>
+                    <Label required>Attendee {index + 1}</Label>
+                    <Input
+                      value={attendeeName}
+                      onChange={(_, { value }) => handleAttendeeNameChange(index, value)}
+                      required
+                      placeholder={`Enter attendee ${index + 1} name`}
+                    />
+                  </div>
+                ))}
                 {error && (
                   <Text className={styles.error}>{error}</Text>
                 )}

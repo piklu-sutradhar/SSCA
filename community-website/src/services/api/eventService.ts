@@ -10,11 +10,8 @@ interface ErrorResponse {
 export const eventService = {
   getAllEvents: async (): Promise<ApiResponse<Event[]>> => {
     try {
-      const response = await axiosInstance.get<Event[]>('/events');
-      return {
-        success: true,
-        data: response.data
-      };
+      const response = await axiosInstance.get<ApiResponse<Event[]>>('/events');
+      return response.data;
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       return {
@@ -43,11 +40,8 @@ export const eventService = {
 
   createEvent: async (eventData: EventFormData): Promise<ApiResponse<Event>> => {
     try {
-      const response = await axiosInstance.post<Event>('/events', eventData);
-      return {
-        success: true,
-        data: response.data
-      };
+      const response = await axiosInstance.post<ApiResponse<Event>>('/events', eventData);
+      return response.data;
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       return {
@@ -61,11 +55,8 @@ export const eventService = {
 
   updateEvent: async (id: string, eventData: Partial<EventFormData>): Promise<ApiResponse<Event>> => {
     try {
-      const response = await axiosInstance.put<Event>(`/events/${id}`, eventData);
-      return {
-        success: true,
-        data: response.data
-      };
+      const response = await axiosInstance.put<ApiResponse<Event>>(`/events/${id}`, eventData);
+      return response.data;
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       return {
@@ -79,7 +70,7 @@ export const eventService = {
 
   deleteEvent: async (id: string): Promise<ApiResponse<void>> => {
     try {
-      await axiosInstance.delete(`/events/${id}`);
+      await axiosInstance.delete<ApiResponse<void>>(`/events/${id}`);
       return {
         success: true,
         data: undefined
@@ -95,13 +86,16 @@ export const eventService = {
     }
   },
 
-  registerForEvent: async (eventId: string, registration: { name: string; email: string }): Promise<ApiResponse<void>> => {
+  registerForEvent: async (eventId: string, registration: { 
+    name: string; 
+    email: string;
+    phone: string;
+    numberOfAttendees: number;
+    attendeeNames: string[];
+  }): Promise<ApiResponse<void>> => {
     try {
-      const response = await axiosInstance.post(`/events/${eventId}/register`, registration);
-      return {
-        success: true,
-        data: response.data
-      };
+      const response = await axiosInstance.post<ApiResponse<void>>(`/events/${eventId}/register`, registration);
+      return response.data;
     } catch (error) {
       const axiosError = error as AxiosError<ErrorResponse>;
       return {
