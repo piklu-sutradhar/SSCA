@@ -20,20 +20,56 @@ const useStyles = makeStyles({
     margin: '0 auto',
   },
   header: {
-    marginBottom: '2rem',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    textAlign: 'center',
+    gap: '1rem',
+    marginBottom: '3rem',
+    backgroundColor: 'rgba(0, 27, 61, 0.95)',
+    borderRadius: tokens.borderRadiusLarge,
+    padding: '2rem',
+    boxShadow: tokens.shadow4,
   },
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-    gap: '1.5rem',
-    marginTop: '2rem',
+    gap: '2rem',
   },
   card: {
-    padding: '1.5rem',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease-in-out',
+    backgroundColor: 'rgba(0, 27, 61, 0.95)',
+    border: '1px solid rgba(4, 102, 200, 0.2)',
+    '&:hover': {
+      transform: 'scale(1.02)',
+      backgroundColor: 'rgba(0, 39, 88, 0.95)',
+      border: '1px solid rgba(72, 161, 247, 0.3)',
+    },
+  },
+  image: {
+    width: '100%',
+    height: '200px',
+    objectFit: 'cover',
+    borderTopLeftRadius: tokens.borderRadiusMedium,
+    borderTopRightRadius: tokens.borderRadiusMedium,
+  },
+  cardContent: {
+    padding: '1rem',
+    display: 'flex',
+    flexDirection: 'column',
+    height: 'calc(100% - 200px)', // subtract image height
+  },
+  contentArea: {
+    flex: '1 1 auto',
   },
   title: {
-    fontSize: tokens.fontSizeBase600,
-    fontWeight: tokens.fontWeightSemibold,
+    color: '#ffffff',
+    fontSize: '1.1rem',
+    fontWeight: '600',
+    background: 'linear-gradient(135deg, #48A1F7 0%, #0466C8 100%)',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
     marginBottom: '0.5rem',
   },
   detail: {
@@ -41,17 +77,24 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: '0.5rem',
     marginBottom: '0.5rem',
-    color: tokens.colorNeutralForeground2,
+    color: 'rgba(255, 255, 255, 0.7)',
+    fontSize: '0.9rem',
   },
   description: {
+    color: 'rgba(255, 255, 255, 0.7)',
     marginBottom: '1rem',
+    fontSize: '0.95rem',
   },
-  image: {
+  button: {
+    background: 'linear-gradient(135deg, #48A1F7 0%, #0466C8 100%)',
+    color: '#ffffff',
+    border: 'none',
     width: '100%',
-    height: '200px',
-    objectFit: 'cover',
-    borderRadius: tokens.borderRadiusMedium,
-    marginBottom: '1rem',
+    marginTop: 'auto',
+    padding: '0.75rem',
+    '&:hover': {
+      background: 'linear-gradient(135deg, #0466C8 0%, #48A1F7 100%)',
+    },
   },
 });
 
@@ -86,8 +129,17 @@ const Events = () => {
   return (
     <div className={styles.root}>
       <div className={styles.header}>
-        <Title1>Community Events</Title1>
-        <Text>Join us at these upcoming community events</Text>
+        <Title1 style={{ 
+          background: 'linear-gradient(135deg, #48A1F7 0%, #0466C8 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          marginBottom: '0.5rem'
+        }}>
+          Upcoming Events
+        </Title1>
+        <Text size={500} style={{ color: 'rgba(255, 255, 255, 0.85)' }}>
+          Join us at these upcoming events
+        </Text>
       </div>
 
       <LoadingState isLoading={isLoading} error={error}>
@@ -95,26 +147,30 @@ const Events = () => {
           {events.map((event) => (
             <Card key={event._id} className={styles.card}>
               <img src={event.imageUrl} alt={event.title} className={styles.image} />
-              <Text className={styles.title}>{event.title}</Text>
-              <div className={styles.detail}>
-                <Text>Date: {new Date(event.date).toLocaleDateString()}</Text>
-              </div>
-              <div className={styles.detail}>
-                <Text>Location: {event.location}</Text>
-              </div>
-              <div className={styles.detail}>
-                <Text>Organizer: {event.organizer}</Text>
-              </div>
-              <Text className={styles.description}>{event.description}</Text>
-              <Button 
-                appearance="primary"
+              <div className={styles.cardContent}>
+                <div className={styles.contentArea}>
+                  <Text className={styles.title}>{event.title}</Text>
+                  <div className={styles.detail}>
+                    <Text>📅 {new Date(event.date).toLocaleDateString()}</Text>
+                  </div>
+                  <div className={styles.detail}>
+                    <Text>📍 {event.location}</Text>
+                  </div>
+                  <div className={styles.detail}>
+                    <Text>👤 {event.organizer}</Text>
+                  </div>
+                  <Text className={styles.description}>{event.description}</Text>
+                </div>
+                <Button
+                className={styles.button}
                 onClick={() => {
                   setSelectedEvent(event);
                   setIsRegistrationOpen(true);
                 }}
               >
                 Register
-              </Button>
+                </Button>
+              </div>
             </Card>
           ))}
         </div>
