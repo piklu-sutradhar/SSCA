@@ -48,10 +48,14 @@ export interface AuthContextType {
 // Event types
 export interface EventAttendee {
   _id: string;
-  eventId: string;
+  eventId: string | { _id: string; title: string; date: string };
+  event?: {
+    title: string;
+    date: string;
+  };
   name: string;
   email: string;
-  phone: string;
+  phone?: string;
   numberOfAttendees: number;
   attendeeNames: string[];
   registeredAt?: string;

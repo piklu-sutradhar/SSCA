@@ -63,6 +63,7 @@ const EventAttendeeList: React.FC = () => {
         const eventsResponse = await eventService.getAllEvents();
         if (eventsResponse.success && eventsResponse.data) {
           setEvents(eventsResponse.data);
+          console.log('Fetched events:', eventsResponse.data);
         }
         await fetchAttendees('all');
       } catch (error) {
@@ -82,8 +83,10 @@ const EventAttendeeList: React.FC = () => {
         ? await eventService.getAllEventAttendees()
         : await eventService.getEventAttendees(eventId);
       if (response.success && response.data) {
+        console.log('Fetched attendees:', response.data);
         setAttendees(response.data);
       } else {
+        console.log('No attendees or fetch failed:', response);
         setAttendees([]);
       }
     } catch (error) {
@@ -152,32 +155,127 @@ const EventAttendeeList: React.FC = () => {
       </div>
 
       <div className={styles.tableContainer}>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell>Email</TableHeaderCell>
-              <TableHeaderCell>Phone</TableHeaderCell>
-              <TableHeaderCell>Number of Attendees</TableHeaderCell>
-              <TableHeaderCell>Attendee Names</TableHeaderCell>
-              <TableHeaderCell>Registration Date</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {attendees.map((attendee) => (
-              <TableRow key={attendee._id}>
-                <TableCell>{attendee.name}</TableCell>
-                <TableCell>{attendee.email}</TableCell>
-                <TableCell>{attendee.phone}</TableCell>
-                <TableCell>{attendee.numberOfAttendees}</TableCell>
-                <TableCell>{attendee.attendeeNames.join(', ')}</TableCell>
-                <TableCell>
-                  {attendee.registeredAt ? new Date(attendee.registeredAt).toLocaleDateString() : 'N/A'}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        {selectedEvent === 'all' ? (
+          // Group by event if possible, otherwise show all attendees in one table
+          attendees.some(a => a.eventId) ? (
+            events.map((event) => {
+              const eventAttendees = attendees.filter(a => {
+                const attendeeEventId = typeof a.eventId === 'object' && a.eventId !== null ? a.eventId._id : a.eventId;
+                return String(attendeeEventId) === String(event._id);
+              });
+              const total = eventAttendees.reduce((sum, a) => sum + (a.numberOfAttendees || 1), 0);
+              if (eventAttendees.length === 0) return null;
+              return (
+                <Card key={event._id} style={{ marginBottom: '2rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <b>{event.title}</b>
+                    <span>Total Attendees: <b>{total}</b></span>
+                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHeaderCell>Name</TableHeaderCell>
+                        <TableHeaderCell>Email</TableHeaderCell>
+                        <TableHeaderCell>Phone</TableHeaderCell>
+                        <TableHeaderCell>Number of Attendees</TableHeaderCell>
+                        <TableHeaderCell>Attendee Names</TableHeaderCell>
+                        <TableHeaderCell>Registration Date</TableHeaderCell>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {eventAttendees.map((attendee) => (
+                        <TableRow key={attendee._id}>
+                          <TableCell>{attendee.name}</TableCell>
+                          <TableCell>{attendee.email}</TableCell>
+                          <TableCell>{attendee.phone}</TableCell>
+                          <TableCell>{attendee.numberOfAttendees}</TableCell>
+                          <TableCell>{attendee.attendeeNames.join(', ')}</TableCell>
+                          <TableCell>
+                            {attendee.registeredAt ? new Date(attendee.registeredAt).toLocaleDateString() : 'N/A'}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Card>
+              );
+            })
+          ) : (
+            <>
+              <div style={{ marginBottom: 8 }}>
+                <span>
+                  Total Attendees:{' '}
+                  <b>
+                    {attendees.reduce((sum, a) => sum + (a.numberOfAttendees || 1), 0)}
+                  </b>
+                </span>
+              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHeaderCell>Name</TableHeaderCell>
+                    <TableHeaderCell>Email</TableHeaderCell>
+                    <TableHeaderCell>Phone</TableHeaderCell>
+                    <TableHeaderCell>Number of Attendees</TableHeaderCell>
+                    <TableHeaderCell>Attendee Names</TableHeaderCell>
+                    <TableHeaderCell>Registration Date</TableHeaderCell>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {attendees.map((attendee) => (
+                    <TableRow key={attendee._id}>
+                      <TableCell>{attendee.name}</TableCell>
+                      <TableCell>{attendee.email}</TableCell>
+                      <TableCell>{attendee.phone}</TableCell>
+                      <TableCell>{attendee.numberOfAttendees}</TableCell>
+                      <TableCell>{attendee.attendeeNames.join(', ')}</TableCell>
+                      <TableCell>
+                        {attendee.registeredAt ? new Date(attendee.registeredAt).toLocaleDateString() : 'N/A'}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </>
+          )
+        ) : (
+          <>
+            <div style={{ marginBottom: 8 }}>
+              <span>
+                Total Attendees:{' '}
+                <b>
+                  {attendees.reduce((sum, a) => sum + (a.numberOfAttendees || 1), 0)}
+                </b>
+              </span>
+            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHeaderCell>Name</TableHeaderCell>
+                  <TableHeaderCell>Email</TableHeaderCell>
+                  <TableHeaderCell>Phone</TableHeaderCell>
+                  <TableHeaderCell>Number of Attendees</TableHeaderCell>
+                  <TableHeaderCell>Attendee Names</TableHeaderCell>
+                  <TableHeaderCell>Registration Date</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {attendees.map((attendee) => (
+                  <TableRow key={attendee._id}>
+                    <TableCell>{attendee.name}</TableCell>
+                    <TableCell>{attendee.email}</TableCell>
+                    <TableCell>{attendee.phone}</TableCell>
+                    <TableCell>{attendee.numberOfAttendees}</TableCell>
+                    <TableCell>{attendee.attendeeNames.join(', ')}</TableCell>
+                    <TableCell>
+                      {attendee.registeredAt ? new Date(attendee.registeredAt).toLocaleDateString() : 'N/A'}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </>
+        )}
       </div>
     </Card>
   );

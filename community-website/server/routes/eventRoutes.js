@@ -30,10 +30,22 @@ router.get('/:id/attendees', protect, admin, asyncHandler(async (req, res) => {
 // @access  Private/Admin
 router.get('/attendees', protect, admin, asyncHandler(async (req, res) => {
   const attendees = await EventAttendee.find().populate('eventId', 'title date');
-  
+  // Map to include eventId as string and event info
+  const mapped = attendees.map(a => ({
+    _id: a._id,
+    eventId: a.eventId && a.eventId._id ? a.eventId._id.toString() : (a.eventId ? a.eventId.toString() : null),
+    event: a.eventId && typeof a.eventId === 'object' ? { title: a.eventId.title, date: a.eventId.date } : undefined,
+    name: a.name,
+    email: a.email,
+    phone: a.phone,
+    numberOfAttendees: a.numberOfAttendees,
+    attendeeNames: a.attendeeNames,
+    registeredAt: a.registeredAt
+  }));
+
   res.json({
     success: true,
-    data: attendees
+    data: mapped
   });
 }));
 
