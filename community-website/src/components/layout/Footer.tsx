@@ -71,9 +71,11 @@ const Footer: React.FC = () => {
       <div className={styles.container}>
         <div className={styles.section}>
           <Text as="h3" size={500}>Contact Us</Text>
-          <Text>Email: info@ssca.org</Text>
-          <Text>Phone: (123) 456-7890</Text>
-          <Text>Winnipeg, Canada</Text>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.5rem' }}>
+            <Text>Email: info@ssca.org</Text>
+            <Text>Phone: (123) 456-7890</Text>
+            <Text>Winnipeg, Canada</Text>
+          </div>
         </div>
         <div className={styles.section}>
           <Text as="h3" size={500}>Quick Links</Text>
@@ -87,7 +89,7 @@ const Footer: React.FC = () => {
         <div className={styles.section}>
           <Text as="h3" size={500}>Follow Us</Text>
           <div>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className={styles.footerLink}>
+            <a href="https://www.facebook.com/profile.php?id=100094580612752" target="_blank" rel="noopener noreferrer" className={styles.footerLink}>
               Facebook
             </a>
             <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className={styles.footerLink}>
