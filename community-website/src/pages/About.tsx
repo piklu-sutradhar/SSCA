@@ -164,7 +164,7 @@ const About = () => {
     {error}
   </div>
 ) : (
-  members.map((member, index) => (
+  [...members].sort((a, b) => a.order - b.order).map((member, index) => (
             <div key={index} className={styles.memberCard}>
               <img
                 src={member.imageUrl}

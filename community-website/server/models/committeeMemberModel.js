@@ -6,6 +6,10 @@ const committeeMemberSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+  order: {
+    type: Number,
+    required: true
+  },
   name: {
     type: String,
     required: true,

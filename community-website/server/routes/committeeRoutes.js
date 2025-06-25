@@ -5,7 +5,7 @@ const CommitteeMember = require('../models/committeeMemberModel');
 // Get all committee members
 router.get('/', async (req, res) => {
   try {
-    const members = await CommitteeMember.find({}).sort('position');
+    const members = await CommitteeMember.find({}).sort('order');
     res.json(members);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching committee members', error: error.message });

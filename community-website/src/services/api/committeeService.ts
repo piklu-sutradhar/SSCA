@@ -4,6 +4,7 @@ export interface CommitteeMember {
   position: string;
   name: string;
   imageUrl?: string;
+  order: number;
 }
 
 const getCommitteeMembers = async (): Promise<CommitteeMember[]> => {
