@@ -1,5 +1,7 @@
-import React from 'react';
-import { makeStyles, Title1, Title2, Title3, Body1, tokens } from '@fluentui/react-components';
+import React, { useState, useEffect } from 'react';
+import { makeStyles, Title1, Title2, Title3, Body1, tokens, Spinner } from '@fluentui/react-components';
+import { committeeService } from '../services/api/committeeService';
+import type { CommitteeMember } from '../services/api/committeeService';
 
 const useStyles = makeStyles({
   root: {
@@ -106,26 +108,29 @@ const useStyles = makeStyles({
   },
 });
 
-interface CommitteeMember {
-  position: string;
-  name: string;
-  imageUrl?: string;
-}
-
-const committeeMembers: CommitteeMember[] = [
-  { position: 'President', name: 'Sanjit Das', imageUrl: 'https://via.placeholder.com/150' },
-  { position: 'Vice President', name: 'Manna Raj Roy', imageUrl: 'https://via.placeholder.com/150' },
-  { position: 'General Secretary', name: 'Goutam Roy', imageUrl: 'https://via.placeholder.com/150' },
-  { position: 'Joint Secretary', name: 'Sumit Mahanta', imageUrl: 'https://via.placeholder.com/150' },
-  { position: 'Treasurer', name: 'Iman Dhar', imageUrl: 'https://via.placeholder.com/150' },
-  { position: 'Cultural Secretary', name: 'Mrinal Roy', imageUrl: 'https://via.placeholder.com/150' },
-  { position: 'Joint Cultural Secretary', name: 'Anindita Das', imageUrl: 'https://via.placeholder.com/150' },
-  { position: 'Publication Secretary', name: 'Prashanto Kumar Deb', imageUrl: 'https://via.placeholder.com/150' },
-  { position: 'Member at Large', name: 'Bipasha Sen', imageUrl: 'https://via.placeholder.com/150' },
-];
 
 const About = () => {
   const styles = useStyles();
+  const [members, setMembers] = useState<CommitteeMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchMembers = async () => {
+      try {
+        const data = await committeeService.getCommitteeMembers();
+        setMembers(data);
+        setError(null);
+      } catch (err) {
+        setError('Failed to load committee members. Please try again later.');
+        console.error('Error fetching committee members:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMembers();
+  }, []);
 
   return (
     <div className={styles.root}>
@@ -150,7 +155,16 @@ const About = () => {
           </Body1>
         </div>
         <div className={styles.committee}>
-          {committeeMembers.map((member, index) => (
+{loading ? (
+  <div style={{ display: 'flex', justifyContent: 'center', width: '100%', padding: '2rem' }}>
+    <Spinner size="large" label="Loading committee members..." />
+  </div>
+) : error ? (
+  <div style={{ color: 'red', textAlign: 'center', width: '100%', padding: '2rem' }}>
+    {error}
+  </div>
+) : (
+  members.map((member, index) => (
             <div key={index} className={styles.memberCard}>
               <img
                 src={member.imageUrl}
@@ -166,7 +180,7 @@ const About = () => {
               <Title3 className={styles.position}>{member.position}</Title3>
               <Body1 className={styles.name}>{member.name}</Body1>
             </div>
-          ))}
+)))}
         </div>
       </section>
 
