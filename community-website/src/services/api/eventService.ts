@@ -1,4 +1,4 @@
-import type { Event, EventFormData, ApiResponse } from '../../types';
+import type { Event, EventFormData, ApiResponse, EventAttendee } from '../../types';
 import type { AxiosError } from 'axios';
 import axiosInstance from './axiosConfig';
 
@@ -102,6 +102,36 @@ export const eventService = {
         success: false,
         error: {
           message: axiosError.response?.data?.message || 'Failed to register for event'
+        }
+      };
+    }
+  },
+
+  getEventAttendees: async (eventId: string): Promise<ApiResponse<EventAttendee[]>> => {
+    try {
+      const response = await axiosInstance.get<ApiResponse<EventAttendee[]>>(`/events/${eventId}/attendees`);
+      return response.data;
+    } catch (error) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      return {
+        success: false,
+        error: {
+          message: axiosError.response?.data?.message || 'Failed to fetch event attendees'
+        }
+      };
+    }
+  },
+
+  getAllEventAttendees: async (): Promise<ApiResponse<EventAttendee[]>> => {
+    try {
+      const response = await axiosInstance.get<ApiResponse<EventAttendee[]>>('/events/attendees');
+      return response.data;
+    } catch (error) {
+      const axiosError = error as AxiosError<ErrorResponse>;
+      return {
+        success: false,
+        error: {
+          message: axiosError.response?.data?.message || 'Failed to fetch all event attendees'
         }
       };
     }

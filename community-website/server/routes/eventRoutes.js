@@ -5,6 +5,38 @@ const Event = require('../models/eventModel');
 const EventAttendee = require('../models/eventAttendeeModel');
 const { protect, admin } = require('../middleware/authMiddleware');
 
+// @desc    Get attendees for a specific event
+// @route   GET /api/events/:id/attendees
+// @access  Private/Admin
+router.get('/:id/attendees', protect, admin, asyncHandler(async (req, res) => {
+  const eventId = req.params.id;
+  
+  const event = await Event.findById(eventId);
+  if (!event) {
+    res.status(404);
+    throw new Error('Event not found');
+  }
+
+  const attendees = await EventAttendee.find({ eventId });
+  
+  res.json({
+    success: true,
+    data: attendees
+  });
+}));
+
+// @desc    Get attendees for all events
+// @route   GET /api/events/attendees
+// @access  Private/Admin
+router.get('/attendees', protect, admin, asyncHandler(async (req, res) => {
+  const attendees = await EventAttendee.find().populate('eventId', 'title date');
+  
+  res.json({
+    success: true,
+    data: attendees
+  });
+}));
+
 // @desc    Register for an event
 // @route   POST /api/events/:id/register
 // @access  Public
