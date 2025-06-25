@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import logo from '../../assets/logo.jpg';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -21,6 +21,8 @@ import {
   ImageRegular,
   MailRegular,
   ChevronDownRegular,
+  MoreHorizontalRegular,
+  DismissRegular,
 } from '@fluentui/react-icons';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -51,7 +53,7 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightSemibold,
     textDecoration: 'none',
     color: 'inherit',
-    '&:hover': {
+    ':hover': {
       opacity: 0.9,
     },
   },
@@ -62,12 +64,12 @@ const useStyles = makeStyles({
     overflow: 'hidden',
     boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
     transition: 'transform 0.2s ease',
-    '& img': {
+    '> img': {
       width: '100%',
       height: '100%',
       objectFit: 'cover',
     },
-    '&:hover': {
+    ':hover': {
       transform: 'scale(1.05)',
     },
   },
@@ -75,6 +77,49 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: '1rem',
+    '@media (max-width: 600px)': {
+      display: 'none',
+      position: 'absolute',
+      top: '70px',
+      left: 0,
+      width: '100%',
+      flexDirection: 'column',
+      background: 'rgba(10,10,10,0.98)',
+      zIndex: 999,
+      padding: '1rem 0',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+    },
+  },
+  navOpen: {
+    '@media (max-width: 600px)': {
+      display: 'flex',
+    },
+  },
+  hamburger: {
+    display: 'none',
+    background: 'none',
+    border: 'none',
+    color: '#fff',
+    fontSize: '2rem',
+    cursor: 'pointer',
+    '@media (max-width: 600px)': {
+      display: 'block',
+    },
+  },
+  closeBtn: {
+    display: 'none',
+    position: 'absolute',
+    top: '10px',
+    right: '20px',
+    background: 'none',
+    border: 'none',
+    color: '#fff',
+    fontSize: '2rem',
+    cursor: 'pointer',
+    zIndex: 1001,
+    '@media (max-width: 600px)': {
+      display: 'block',
+    },
   },
   link: {
     textDecoration: 'none',
@@ -86,7 +131,7 @@ const useStyles = makeStyles({
     borderRadius: '8px',
     transition: 'all 0.2s ease',
     position: 'relative',
-    '&:hover': {
+    ':hover': {
       color: '#fff',
       backgroundColor: 'rgba(112, 0, 255, 0.15)',
     },
@@ -142,31 +187,71 @@ const Navbar = () => {
   const styles = useStyles();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
     navigate('/');
   };
 
+  // Close menu on navigation (mobile)
+  const handleNavClick = () => {
+    setMenuOpen(false);
+  };
+
   return (
     <header className={styles.navbar}>
       <div className={styles.container}>
-        <Link to="/" className={styles.brand}>
+        <Link to="/" className={styles.brand} onClick={handleNavClick}>
           <div className={styles.logo}>
             <img src={logo} alt="SSCA Logo" />
           </div>
           <span title="Sylhetoba Sanatan Cultural Association">SSCA</span>
         </Link>
 
-        <nav className={styles.nav}>
+        {/* Hamburger button for mobile */}
+        <button
+          className={styles.hamburger}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <DismissRegular /> : <MoreHorizontalRegular />}
+        </button>
+
+        {/* Nav links */}
+        <nav
+          className={
+            menuOpen
+              ? `${styles.nav} ${styles.navOpen}`
+              : styles.nav
+          }
+        >
+          {/* Close button inside menu for mobile */}
+          <button
+            className={styles.closeBtn}
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+            style={{ display: menuOpen ? 'block' : 'none' }}
+          >
+            <DismissRegular />
+          </button>
           {mainNavItems.map((item) => (
-            <Link key={item.to} to={item.to} className={styles.link}>
+            <Link
+              key={item.to}
+              to={item.to}
+              className={styles.link}
+              onClick={handleNavClick}
+            >
               {React.createElement(item.icon)}
               {item.label}
             </Link>
           ))}
           {!user && (
-            <Link to={adminNavItem.to} className={styles.link}>
+            <Link
+              to={adminNavItem.to}
+              className={styles.link}
+              onClick={handleNavClick}
+            >
               {React.createElement(adminNavItem.icon)}
               {adminNavItem.label}
             </Link>
@@ -191,19 +276,28 @@ const Navbar = () => {
                 <MenuList>
                   <MenuItem
                     icon={<HomeRegular />}
-                    onClick={() => navigate('/admin')}
+                    onClick={() => {
+                      navigate('/admin');
+                      handleNavClick();
+                    }}
                   >
                     Dashboard
                   </MenuItem>
                   <MenuItem
                     icon={<CalendarRegular />}
-                    onClick={() => navigate('/admin/events')}
+                    onClick={() => {
+                      navigate('/admin/events');
+                      handleNavClick();
+                    }}
                   >
                     Manage Events
                   </MenuItem>
                   <MenuItem
                     icon={<SignOutRegular />}
-                    onClick={handleLogout}
+                    onClick={() => {
+                      handleLogout();
+                      handleNavClick();
+                    }}
                   >
                     Sign Out
                   </MenuItem>

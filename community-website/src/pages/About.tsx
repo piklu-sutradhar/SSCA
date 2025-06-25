@@ -11,6 +11,9 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
+    '@media (max-width: 600px)': {
+      padding: '1rem 0.5rem',
+    },
   },
   section: {
     marginBottom: '4rem',
@@ -22,6 +25,10 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
+    '@media (max-width: 600px)': {
+      padding: '1.2rem 0.5rem',
+      marginBottom: '2rem',
+    },
   },
   title: {
     marginBottom: '1.5rem',
@@ -56,6 +63,12 @@ const useStyles = makeStyles({
     '@media (max-width: 680px)': {
       gridTemplateColumns: '1fr',
     },
+    '@media (max-width: 600px)': {
+      gridTemplateColumns: '1fr',
+      gap: '1rem',
+      margin: '1rem 0 0 0',
+      maxWidth: '100%',
+    },
   },
   committeeTitle: {
     textAlign: 'center',
@@ -87,6 +100,11 @@ const useStyles = makeStyles({
       transform: 'translateY(-4px)',
       border: '1px solid rgba(72, 161, 247, 0.3)',
       boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
+    },
+    '@media (max-width: 600px)': {
+      minWidth: 0,
+      width: '100%',
+      padding: '1rem 0.5rem',
     },
   },
   position: {

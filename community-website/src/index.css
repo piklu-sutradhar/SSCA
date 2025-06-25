@@ -50,3 +50,32 @@ ul {
 li {
   margin-bottom: 0.5rem;
 }
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+  html {
+    font-size: 15px;
+  }
+  body {
+    padding: 0 0.5rem;
+    font-size: 1rem;
+  }
+  #root {
+    width: 100vw;
+    min-width: 0;
+  }
+  ul {
+    padding-left: 0.5rem;
+  }
+  li {
+    margin-bottom: 0.75rem;
+  }
+  h1, h2, h3 {
+    font-size: 1.2em;
+    word-break: break-word;
+  }
+  img {
+    max-width: 100vw;
+    height: auto;
+  }
+}

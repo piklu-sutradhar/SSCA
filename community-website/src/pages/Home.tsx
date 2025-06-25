@@ -21,6 +21,12 @@ const useStyles = makeStyles({
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     backgroundRepeat: 'no-repeat',
+    '@media (max-width: 600px)': {
+      height: 'auto',
+      minHeight: '320px',
+      padding: '1rem 0.5rem',
+      flexDirection: 'column',
+    },
   },
   heroContent: {
     maxWidth: '800px',
@@ -29,6 +35,11 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     gap: '1.5rem',
     animation: 'fadeIn 1s ease-in',
+    '@media (max-width: 600px)': {
+      padding: '1rem',
+      gap: '1rem',
+      maxWidth: '100%',
+    },
   },
   title: {
     fontSize: '4rem',
@@ -38,22 +49,38 @@ const useStyles = makeStyles({
     background: 'linear-gradient(135deg, #fff 0%, #48A1F7 100%)',
     WebkitBackgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
+    '@media (max-width: 600px)': {
+      fontSize: '2rem',
+      marginBottom: '0.5rem',
+    },
   },
   subtitle: {
     fontSize: '1.5rem',
     opacity: 0.9,
     marginBottom: '2rem',
+    '@media (max-width: 600px)': {
+      fontSize: '1.1rem',
+      marginBottom: '1rem',
+    },
   },
   section: {
     padding: '5rem 2rem',
     maxWidth: '1200px',
     margin: '0 auto',
+    '@media (max-width: 600px)': {
+      padding: '2rem 0.5rem',
+    },
   },
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
     gap: '2rem',
     marginTop: '3rem',
+    '@media (max-width: 600px)': {
+      gridTemplateColumns: '1fr',
+      gap: '1rem',
+      marginTop: '1.5rem',
+    },
   },
   card: {
     padding: '2rem',
@@ -66,12 +93,21 @@ const useStyles = makeStyles({
     '&:hover': {
       transform: 'translateY(-4px)',
     },
+    '@media (max-width: 600px)': {
+      padding: '1rem',
+      gap: '0.5rem',
+    },
   },
   buttons: {
     display: 'flex',
     gap: '1rem',
     justifyContent: 'center',
     marginTop: '2rem',
+    '@media (max-width: 600px)': {
+      flexDirection: 'column',
+      gap: '0.5rem',
+      marginTop: '1rem',
+    },
   },
   primaryButton: {
     background: 'linear-gradient(135deg, #48A1F7 0%, #0466C8 100%)',
@@ -81,6 +117,10 @@ const useStyles = makeStyles({
     border: 'none',
     '&:hover': {
       background: 'linear-gradient(135deg, #0466C8 0%, #48A1F7 100%)',
+    },
+    '@media (max-width: 600px)': {
+      fontSize: '1rem',
+      padding: '0.5rem 1rem',
     },
   },
   secondaryButton: {
@@ -92,13 +132,17 @@ const useStyles = makeStyles({
     '&:hover': {
       backgroundColor: 'rgba(255, 255, 255, 0.2)',
     },
+    '@media (max-width: 600px)': {
+      fontSize: '1rem',
+      padding: '0.5rem 1rem',
+    },
   },
   '@keyframes fadeIn': {
-    from: {
+    '&from': {
       opacity: 0,
       transform: 'translateY(20px)',
     },
-    to: {
+    '&to': {
       opacity: 1,
       transform: 'translateY(0)',
     },
