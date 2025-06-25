@@ -1,10 +1,6 @@
 import type { DashboardData, ApiResponse, TimeRange, DateRange } from '../../types';
 import axiosConfig from './axiosConfig';
-import dashboardWS from '../websocket/dashboardWebSocket';
-
 class DashboardService {
-  private isSubscribed = false;
-  private updateHandlers: Set<(data: DashboardData) => void> = new Set();
 
   async getDashboardData(timeRange?: TimeRange, dateRange?: DateRange): Promise<ApiResponse<DashboardData>> {
     try {
@@ -24,7 +20,7 @@ class DashboardService {
       }
 
       const queryString = params.toString();
-      const url = `/api/dashboard${queryString ? `?${queryString}` : ''}`;
+      const url = `/dashboard${queryString ? `?${queryString}` : ''}`;
 
       const response = await axiosConfig.get<ApiResponse<DashboardData>>(url);
       return response.data;
@@ -36,31 +32,6 @@ class DashboardService {
     }
   }
 
-  subscribeToUpdates(handler: (data: DashboardData) => void): () => void {
-    if (!this.isSubscribed) {
-      dashboardWS.connect();
-      this.isSubscribed = true;
-    }
-
-    this.updateHandlers.add(handler);
-    
-    // Add date range parameters to WebSocket connection
-    dashboardWS.addMessageHandler((message) => {
-      if (message.type === 'stats' && message.data) {
-        const dashboardData = message.data as DashboardData;
-        this.updateHandlers.forEach((h) => h(dashboardData));
-      }
-    });
-
-    // Return unsubscribe function
-    return () => {
-      this.updateHandlers.delete(handler);
-      if (this.updateHandlers.size === 0) {
-        dashboardWS.disconnect();
-        this.isSubscribed = false;
-      }
-    };
-  }
 
   // Helper method to calculate date range based on timeRange
   getDateRangeFromTimeRange(timeRange: TimeRange): DateRange {

@@ -20,7 +20,9 @@ import {
 import DashboardCard from '../../components/admin/DashboardCard';
 import DashboardChart from '../../components/admin/DashboardChart';
 import ActivityFeed from '../../components/admin/ActivityFeed';
+import LoadingState from '../../components/common/LoadingState';
 import TimeRangeFilter from '../../components/admin/TimeRangeFilter';
+import EventAttendeeList from '../../components/admin/EventAttendeeList';
 import { dashboardService } from '../../services/api/dashboardService';
 import type { 
   DashboardData,
@@ -29,6 +31,7 @@ import type {
   ExtendedChartDataset,
   ChartElement,
   ExtendedChart,
+  ApiResponse
 } from '../../types';
 
 const styles = makeStyles({
@@ -72,16 +75,11 @@ const styles = makeStyles({
     left: '1rem',
     zIndex: 1,
   },
-  metricsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '1.5rem',
-    marginBottom: '2rem',
-  },
   activityFeedWrapper: {
     backgroundColor: tokens.colorNeutralBackground2,
     padding: '1rem',
     borderRadius: tokens.borderRadiusMedium,
+    marginBottom: '2rem',
   },
 });
 
@@ -97,6 +95,7 @@ interface DrilldownState {
 
 const Dashboard: React.FC = () => {
   const classes = styles();
+  const [response, setResponse] = useState<ApiResponse<DashboardData> | null>(null);
   const [data, setData] = useState<DashboardData | null>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>('last30days');
   const [dateRange, setDateRange] = useState<DateRange>({});
@@ -106,30 +105,41 @@ const Dashboard: React.FC = () => {
   });
   const [chartInstances, setChartInstances] = useState<Record<string, ExtendedChart | null>>({});
 
-  const fetchDashboardData = useCallback(async (
-    selectedRange: TimeRange = timeRange,
-    selectedDateRange: DateRange = dateRange
-  ) => {
-    try {
-      const response = await dashboardService.getDashboardData(selectedRange, selectedDateRange);
-      if (response.success && response.data) {
-        setData(response.data);
-      }
-    } catch (error) {
-      console.error('Failed to fetch dashboard data:', error);
-    }
-  }, [timeRange, dateRange]);
-
+  // Fetch dashboard data only once on mount
   useEffect(() => {
-    const initialDateRange = dashboardService.getDateRangeFromTimeRange(timeRange);
-    setDateRange(initialDateRange);
-    fetchDashboardData(timeRange, initialDateRange);
-    
-    const unsubscribe = dashboardService.subscribeToUpdates((newData) => {
-      setData(newData);
-    });
-    return () => unsubscribe();
-  }, [fetchDashboardData, timeRange]);
+    const fetchData = async () => {
+      const initialDateRange = dashboardService.getDateRangeFromTimeRange('last30days');
+      const response = await dashboardService.getDashboardData('last30days', initialDateRange);
+      
+      // Batch all state updates together to avoid multiple re-renders
+      if (response.success && response.data) {
+        const newState = {
+          response,
+          data: response.data,
+          timeRange: 'last30days' as TimeRange,
+          dateRange: initialDateRange
+        };
+        setResponse(newState.response);
+        setData(newState.data);
+        setTimeRange(newState.timeRange);
+        setDateRange(newState.dateRange);
+      } else {
+        setResponse(response);
+      }
+    };
+    fetchData();
+  }, []); // Empty dependency array - only runs once on mount
+
+  const fetchDashboardData = useCallback(async (
+    selectedRange: TimeRange,
+    selectedDateRange: DateRange
+  ) => {
+    const response = await dashboardService.getDashboardData(selectedRange, selectedDateRange);
+    setResponse(response);
+    if (response.success && response.data) {
+      setData(response.data);
+    }
+  }, []); // No dependencies needed since we're not using any external state
 
   const handleChartClick = useCallback((chartId: string) => (_event: unknown, elements: ChartElement[]) => {
     if (elements.length > 0 && data) {
@@ -203,11 +213,15 @@ const Dashboard: React.FC = () => {
   }, [chartInstances]);
 
   const handleRangeChange = useCallback((newRange: TimeRange) => {
-    setTimeRange(newRange);
     if (newRange !== 'custom') {
       const newDateRange = dashboardService.getDateRangeFromTimeRange(newRange);
+      // Batch state updates
+      setTimeRange(newRange);
       setDateRange(newDateRange);
-      fetchDashboardData(newRange, newDateRange);
+      // Only fetch after state is updated
+      setTimeout(() => fetchDashboardData(newRange, newDateRange), 0);
+    } else {
+      setTimeRange(newRange);
     }
   }, [fetchDashboardData]);
 
@@ -234,8 +248,30 @@ const Dashboard: React.FC = () => {
     }));
   }, []);
 
-  if (!data) {
-    return <div>Loading dashboard data...</div>;
+  if (!response || !data) {
+    return (
+      <div className={classes.root}>
+        <div className={classes.header}>
+          <Title1>Dashboard</Title1>
+          <Text>Overview of platform metrics and performance</Text>
+        </div>
+        <LoadingState isLoading={true} />
+      </div>
+    );
+  }
+
+  if (!response.success) {
+    return (
+      <div className={classes.root}>
+        <div className={classes.header}>
+          <Title1>Dashboard</Title1>
+          <Text>Overview of platform metrics and performance</Text>
+        </div>
+        <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <Text>Failed to load dashboard data. Please try refreshing the page.</Text>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -281,94 +317,16 @@ const Dashboard: React.FC = () => {
         />
       </div>
 
-      <div className={classes.chartsGrid}>
-        <div className={classes.chartWrapper}>
-          {drilldownState.active && (
-            <Button
-              icon={<ChevronLeftRegular />}
-              appearance="subtle"
-              onClick={handleDrillUp('userTrends')}
-              className={classes.drillupButton}
-            >
-              Back to {drilldownState.parentData?.title || 'Overview'}
-            </Button>
-          )}
-          <div className={classes.chartControls}>
-            <Tooltip content="Zoom In" relationship="label">
-              <Button
-                icon={<ZoomInRegular />}
-                appearance="subtle"
-                onClick={handleZoom('userTrends', true)}
-              />
-            </Tooltip>
-            <Tooltip content="Zoom Out" relationship="label">
-              <Button
-                icon={<ZoomOutRegular />}
-                appearance="subtle"
-                onClick={handleZoom('userTrends', false)}
-              />
-            </Tooltip>
-            <Tooltip content="Reset View" relationship="label">
-              <Button
-                icon={<ArrowResetRegular />}
-                appearance="subtle"
-                onClick={handleResetZoom('userTrends')}
-              />
-            </Tooltip>
-          </div>
-          <DashboardChart
-            type="line"
-            title={drilldownState.active ? drilldownState.currentTitle : "User Growth Trends"}
-            data={{
-              labels: data.userTrends.labels,
-              datasets: [{
-                label: 'Users',
-                data: data.userTrends.values,
-                borderColor: tokens.colorBrandStroke1,
-                tension: 0.4,
-                drilldown: {
-                  labels: ['New', 'Returning', 'Inactive'],
-                  data: [45, 35, 20],
-                  backgroundColor: [
-                    tokens.colorPaletteGreenBackground2,
-                    tokens.colorBrandBackground2,
-                    tokens.colorPaletteRedBackground2,
-                  ],
-                  borderColor: [
-                    tokens.colorPaletteGreenBorder2,
-                    tokens.colorBrandStroke2,
-                    tokens.colorPaletteRedBorder2,
-                  ],
-                },
-              }],
-            }}
-            options={{
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                tooltip: {
-                  mode: 'index' as const,
-                  intersect: false,
-                },
-                legend: {
-                  position: 'top' as const,
-                },
-              },
-            }}
-            onChartClick={handleChartClick('userTrends')}
-            ref={handleChartRef('userTrends')}
-          />
-        </div>
+      <div className={classes.activityFeedWrapper}>
+        <ActivityFeed
+          initialActivities={data.recentActivity}
+          maxItems={5}
+          title="Recent Activity"
+        />
       </div>
 
-      <div className={classes.metricsGrid}>
-        <div className={classes.activityFeedWrapper}>
-          <ActivityFeed
-            initialActivities={data.recentActivity}
-            maxItems={5}
-            title="Recent Activity"
-          />
-        </div>
+      <div className={classes.activityFeedWrapper} style={{ marginBottom: '0' }}>
+        <EventAttendeeList />
       </div>
     </div>
   );

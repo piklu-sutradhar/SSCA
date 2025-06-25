@@ -190,13 +190,21 @@ const Navbar = () => {
               <MenuPopover>
                 <MenuList>
                   <MenuItem
-                    key="events"
-                    icon={React.createElement(CalendarRegular)}
+                    icon={<HomeRegular />}
                     onClick={() => navigate('/admin')}
+                  >
+                    Dashboard
+                  </MenuItem>
+                  <MenuItem
+                    icon={<CalendarRegular />}
+                    onClick={() => navigate('/admin/events')}
                   >
                     Manage Events
                   </MenuItem>
-                  <MenuItem icon={<SignOutRegular />} onClick={handleLogout}>
+                  <MenuItem
+                    icon={<SignOutRegular />}
+                    onClick={handleLogout}
+                  >
                     Sign Out
                   </MenuItem>
                 </MenuList>

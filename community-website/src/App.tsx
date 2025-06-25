@@ -15,7 +15,6 @@ import Gallery from './pages/Gallery';
 import Login from './pages/Login';
 import Dashboard from './pages/admin/Dashboard';
 import EventManagement from './pages/admin/EventManagement';
-import UserManagement from './pages/admin/UserManagement';
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -36,7 +35,8 @@ function App() {
 
                 {/* Admin Routes - Protected */}
                 <Route element={<AdminRoute />}>
-                  <Route path="/admin" element={<EventManagement />} />
+                  <Route path="/admin" element={<Dashboard />} />
+                  <Route path="/admin/events" element={<EventManagement />} />
                 </Route>
 
                 {/* 404 Route */}

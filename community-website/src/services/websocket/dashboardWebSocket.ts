@@ -84,6 +84,6 @@ export class DashboardWebSocket {
 }
 
 // Create a singleton instance for the dashboard
-const dashboardWS = new DashboardWebSocket('ws://localhost:8080/ws/dashboard');
+const dashboardWS = new DashboardWebSocket('ws://localhost:5000/ws/dashboard');
 
 export default dashboardWS;
