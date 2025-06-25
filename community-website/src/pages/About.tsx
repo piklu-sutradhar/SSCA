@@ -39,6 +39,9 @@ const useStyles = makeStyles({
     textAlign: 'center',
     marginBottom: '2rem',
     color: 'rgba(255, 255, 255, 0.9)',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1rem',
   },
   committee: {
     display: 'grid',

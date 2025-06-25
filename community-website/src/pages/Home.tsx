@@ -60,6 +60,9 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusLarge,
     backgroundColor: tokens.colorNeutralBackground2,
     transition: 'transform 0.2s ease',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1rem',
     '&:hover': {
       transform: 'translateY(-4px)',
     },
