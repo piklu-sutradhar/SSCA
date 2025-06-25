@@ -216,12 +216,24 @@ export interface ContactFormData {
 }
 
 // Gallery types
-export interface GalleryItem {
+// Type for imported images in Vite
+type ImportedImage = string;
+
+export interface GalleryImage {
+  id: string;
+  imageUrl: ImportedImage;
+  title?: string;
+  description?: string;
+  date: string;
+}
+
+export interface GalleryAlbum {
   id: string;
   title: string;
-  imageUrl: string;
   description: string;
+  coverImage: ImportedImage;
   date: string;
+  images: GalleryImage[];
 }
 
 // Chart extension types
