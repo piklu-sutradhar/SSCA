@@ -1,7 +1,9 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const http = require('http');
 const connectDB = require('./config/db');
+const DashboardWebSocketServer = require('./websocket/websocketServer');
 
 // Connect to database
 connectDB();
@@ -34,6 +36,26 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+// Create HTTP server
+const server = http.createServer(app);
+
+// Initialize WebSocket server
+const dashboardWS = new DashboardWebSocketServer(server);
+
+// Make WebSocket server available globally for other modules
+global.dashboardWebSocket = dashboardWS;
+
+server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
+  console.log(`WebSocket server is running on ws://localhost:${PORT}/ws/dashboard`);
+});
+
+// Graceful shutdown
+process.on('SIGINT', () => {
+  console.log('Shutting down server...');
+  dashboardWS.close();
+  server.close(() => {
+    console.log('Server shut down gracefully');
+    process.exit(0);
+  });
 });

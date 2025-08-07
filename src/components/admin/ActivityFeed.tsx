@@ -84,8 +84,10 @@ const ActivityFeed = ({
   const [newActivityCount, setNewActivityCount] = useState(0);
 
   useEffect(() => {
-    // Connect to WebSocket when component mounts
-    dashboardWS.connect();
+    // Only connect if not already connected
+    if (!dashboardWS.isSocketConnected()) {
+      dashboardWS.connect();
+    }
 
     const handleMessage = (message: DashboardMessage) => {
       if (message.type === 'activity') {
@@ -117,6 +119,7 @@ const ActivityFeed = ({
 
     return () => {
       dashboardWS.removeMessageHandler(handleMessage);
+      // Don't disconnect here as other components might be using the same WebSocket
     };
   }, [maxItems]);
 
