@@ -9,8 +9,6 @@ import {
   TableCell,
   Card,
   Button,
-  Select,
-  Option,
   Title3,
 } from '@fluentui/react-components';
 import { 
@@ -63,7 +61,8 @@ const EventAttendeeList: React.FC = () => {
         const eventsResponse = await eventService.getAllEvents();
         if (eventsResponse.success && eventsResponse.data) {
           setEvents(eventsResponse.data);
-          console.log('Fetched events:', eventsResponse.data);
+        } else {
+          console.error('Failed to fetch events:', eventsResponse);
         }
         await fetchAttendees('all');
       } catch (error) {
@@ -83,10 +82,9 @@ const EventAttendeeList: React.FC = () => {
         ? await eventService.getAllEventAttendees()
         : await eventService.getEventAttendees(eventId);
       if (response.success && response.data) {
-        console.log('Fetched attendees:', response.data);
         setAttendees(response.data);
       } else {
-        console.log('No attendees or fetch failed:', response);
+        console.error('No attendees or fetch failed:', response);
         setAttendees([]);
       }
     } catch (error) {
@@ -96,7 +94,7 @@ const EventAttendeeList: React.FC = () => {
     }
   };
 
-  const handleEventChange = (event: any) => {
+  const handleEventChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const eventId = event.target.value;
     setSelectedEvent(eventId);
     fetchAttendees(eventId);
@@ -133,18 +131,25 @@ const EventAttendeeList: React.FC = () => {
       <div className={styles.header}>
         <Title3>Event Attendees</Title3>
         <div className={styles.actions}>
-          <Select
+          <select
             className={styles.select}
             value={selectedEvent}
             onChange={handleEventChange}
+            style={{
+              padding: '8px 12px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+              minWidth: '200px',
+              fontSize: '14px',
+            }}
           >
-            <Option value="all">All Events</Option>
+            <option value="all">All Events</option>
             {events.map((event) => (
-              <Option key={event._id} value={event._id}>
+              <option key={event._id} value={event._id}>
                 {event.title}
-              </Option>
+              </option>
             ))}
-          </Select>
+          </select>
           <Button
             icon={<ArrowDownloadRegular />}
             onClick={exportToCSV}
@@ -156,12 +161,24 @@ const EventAttendeeList: React.FC = () => {
 
       <div className={styles.tableContainer}>
         {selectedEvent === 'all' ? (
-          // Group by event if possible, otherwise show all attendees in one table
-          attendees.some(a => a.eventId) ? (
-            events.map((event) => {
+          // Show all events with their attendees grouped by event
+          <>
+            {events.map((event) => {
               const eventAttendees = attendees.filter(a => {
-                const attendeeEventId = typeof a.eventId === 'object' && a.eventId !== null ? a.eventId._id : a.eventId;
-                return String(attendeeEventId) === String(event._id);
+                // Handle populated eventId from backend
+                let attendeeEventId;
+                if (typeof a.eventId === 'object' && a.eventId !== null && a.eventId._id) {
+                  // If eventId is populated object with event details
+                  attendeeEventId = a.eventId._id;
+                } else {
+                  // If eventId is just the ObjectId string
+                  attendeeEventId = a.eventId;
+                }
+                
+                const eventIdStr = String(event._id);
+                const attendeeIdStr = String(attendeeEventId);
+                
+                return eventIdStr === attendeeIdStr;
               });
               const total = eventAttendees.reduce((sum, a) => sum + (a.numberOfAttendees || 1), 0);
               if (eventAttendees.length === 0) return null;
@@ -199,45 +216,8 @@ const EventAttendeeList: React.FC = () => {
                   </Table>
                 </Card>
               );
-            })
-          ) : (
-            <>
-              <div style={{ marginBottom: 8 }}>
-                <span>
-                  Total Attendees:{' '}
-                  <b>
-                    {attendees.reduce((sum, a) => sum + (a.numberOfAttendees || 1), 0)}
-                  </b>
-                </span>
-              </div>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHeaderCell>Name</TableHeaderCell>
-                    <TableHeaderCell>Email</TableHeaderCell>
-                    <TableHeaderCell>Phone</TableHeaderCell>
-                    <TableHeaderCell>Number of Attendees</TableHeaderCell>
-                    <TableHeaderCell>Attendee Names</TableHeaderCell>
-                    <TableHeaderCell>Registration Date</TableHeaderCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {attendees.map((attendee) => (
-                    <TableRow key={attendee._id}>
-                      <TableCell>{attendee.name}</TableCell>
-                      <TableCell>{attendee.email}</TableCell>
-                      <TableCell>{attendee.phone}</TableCell>
-                      <TableCell>{attendee.numberOfAttendees}</TableCell>
-                      <TableCell>{attendee.attendeeNames.join(', ')}</TableCell>
-                      <TableCell>
-                        {attendee.registeredAt ? new Date(attendee.registeredAt).toLocaleDateString() : 'N/A'}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </>
-          )
+            })}
+          </>
         ) : (
           <>
             <div style={{ marginBottom: 8 }}>

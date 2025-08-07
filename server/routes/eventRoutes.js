@@ -9,7 +9,14 @@ const { protect, admin } = require('../middleware/authMiddleware');
 // @route   GET /api/events/:id/attendees
 // @access  Private/Admin
 router.get('/:id/attendees', protect, admin, asyncHandler(async (req, res) => {
+  const mongoose = require('mongoose');
   const eventId = req.params.id;
+  
+  // Validate ObjectId format
+  if (!mongoose.Types.ObjectId.isValid(eventId)) {
+    res.status(400);
+    throw new Error('Invalid event ID format');
+  }
   
   const event = await Event.findById(eventId);
   if (!event) {
@@ -17,7 +24,7 @@ router.get('/:id/attendees', protect, admin, asyncHandler(async (req, res) => {
     throw new Error('Event not found');
   }
 
-  const attendees = await EventAttendee.find({ eventId });
+  const attendees = await EventAttendee.find({ eventId: new mongoose.Types.ObjectId(eventId) });
   
   res.json({
     success: true,
@@ -30,22 +37,10 @@ router.get('/:id/attendees', protect, admin, asyncHandler(async (req, res) => {
 // @access  Private/Admin
 router.get('/attendees', protect, admin, asyncHandler(async (req, res) => {
   const attendees = await EventAttendee.find().populate('eventId', 'title date');
-  // Map to include eventId as string and event info
-  const mapped = attendees.map(a => ({
-    _id: a._id,
-    eventId: a.eventId && a.eventId._id ? a.eventId._id.toString() : (a.eventId ? a.eventId.toString() : null),
-    event: a.eventId && typeof a.eventId === 'object' ? { title: a.eventId.title, date: a.eventId.date } : undefined,
-    name: a.name,
-    email: a.email,
-    phone: a.phone,
-    numberOfAttendees: a.numberOfAttendees,
-    attendeeNames: a.attendeeNames,
-    registeredAt: a.registeredAt
-  }));
-
+  
   res.json({
     success: true,
-    data: mapped
+    data: attendees
   });
 }));
 
