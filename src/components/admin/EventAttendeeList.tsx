@@ -11,8 +11,7 @@ import {
   Button,
   Title3,
 } from '@fluentui/react-components';
-import { 
-  PersonRegular, 
+import {
   ArrowDownloadRegular 
 } from '@fluentui/react-icons';
 import { eventService } from '../../services/api/eventService';
